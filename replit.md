@@ -146,6 +146,9 @@ Changelog:
 - June 23, 2025: Implemented MongoDB integration with Motor async driver
 - June 23, 2025: Added database indexing for improved performance
 - June 23, 2025: Enhanced data persistence with cloud-based storage
+- June 23, 2025: Added !قصف command for direct missile attacks
+- June 23, 2025: Implemented missile attack system with interactive selection menu
+- June 23, 2025: Added aliases for missile commands (!صاروخ, !صواريخ, missile)
 ```
 
 ## User Preferences

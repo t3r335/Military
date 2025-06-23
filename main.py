@@ -322,7 +322,7 @@ class HelpNavigationView(discord.ui.View):
         )
         embed.add_field(
             name="⚔️ أوامر الحرب",
-            value="`!جيش [اسم]` - إنشاء جيش\n`!غارة [عدد]` - غارة على الوحوش\n`!هجوم [@لاعب]` - مهاجمة لاعب\n`!متجر` - فتح المتجر\n`!حالة` - عرض حالة الجيش",
+            value="`!جيش [اسم]` - إنشاء جيش\n`!غارة [عدد]` - غارة على الوحوش\n`!هجوم [@لاعب]` - مهاجمة لاعب\n`!قصف [@لاعب]` - قصف صاروخي\n`!متجر` - فتح المتجر\n`!حالة` - عرض حالة الجيش",
             inline=False
         )
         embed.add_field(
@@ -576,6 +576,63 @@ async def status_prefix(ctx):
     except Exception as e:
         print(f"Error in status_prefix: {e}")
         embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ في عرض الحالة")
+        await ctx.send(embed=embed)
+
+@bot.command(name="قصف", aliases=["صاروخ", "صواريخ", "missile"])
+@require_authorized_channel()
+async def missile_attack(ctx, target: discord.Member):
+    """Missile attack command"""
+    try:
+        attacker_id = ctx.author.id
+        target_id = target.id
+        
+        if attacker_id == target_id:
+            embed = embed_manager.error_embed("خطأ!", "لا يمكنك قصف نفسك!")
+            await ctx.send(embed=embed)
+            return
+        
+        # Check if attacker exists
+        attacker = await db.get_player(attacker_id)
+        if not attacker:
+            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر /جيش لإنشاء جيش")
+            await ctx.send(embed=embed)
+            return
+        
+        # Check if target exists
+        target_player = await db.get_player(target_id)
+        if not target_player:
+            embed = embed_manager.error_embed("الهدف لا يملك جيش!", "لا يمكن قصف لاعب بدون جيش")
+            await ctx.send(embed=embed)
+            return
+        
+        # Check missile cooldown
+        cooldown_remaining = await combat.check_missile_cooldown(attacker_id)
+        if cooldown_remaining > 0:
+            embed = embed_manager.error_embed(
+                "انتظر قليلاً! ⏰",
+                f"يمكنك إطلاق صاروخ آخر خلال {cooldown_remaining} ثانية"
+            )
+            await ctx.send(embed=embed)
+            return
+        
+        # Get attacker's missiles
+        missiles = await db.get_player_missiles(attacker_id)
+        if not missiles:
+            embed = embed_manager.error_embed(
+                "لا تملك صواريخ!",
+                "اشتري صواريخ من المتجر أولاً باستخدام `!متجر`"
+            )
+            await ctx.send(embed=embed)
+            return
+        
+        # Create missile selection menu
+        embed, view = await combat.create_missile_menu(attacker, target_player, missiles, target)
+        embed.set_footer(text="Dev by CodeX team 💻")
+        await ctx.send(embed=embed, view=view)
+        
+    except Exception as e:
+        print(f"Error in missile_attack: {e}")
+        embed = embed_manager.error_embed("خطأ!", "حدث خطأ أثناء إعداد القصف الصاروخي")
         await ctx.send(embed=embed)
 
 @bot.command(name="هجوم")
