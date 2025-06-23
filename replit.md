@@ -1,0 +1,131 @@
+# Discord War Game Bot
+
+## Overview
+
+This is a Discord bot implementation of a war-themed multiplayer game written in Python. Players can create armies, conduct raids against monsters, engage in PvP combat, purchase military equipment, and launch missile attacks. The game features a comprehensive economy system with coins, cooldowns, and strategic elements.
+
+## System Architecture
+
+The application follows a modular architecture pattern with clear separation of concerns:
+
+### Core Components
+- **main.py**: Discord bot entry point and command handling
+- **database.py**: SQLite database operations using aiosqlite
+- **game_logic.py**: Core game mechanics for raids and basic gameplay
+- **combat.py**: PvP combat system and missile attacks
+- **shop.py**: In-game store and item purchasing system
+- **embeds.py**: Discord embed formatting and UI management
+- **utils.py**: Utility functions for formatting and calculations
+- **config.py**: Centralized configuration management
+
+### Architecture Pattern
+The system uses a service-oriented architecture where each module handles specific game aspects. Components are loosely coupled through dependency injection, with the database layer serving as the central data store.
+
+## Key Components
+
+### Database Layer
+- **Technology**: SQLite with aiosqlite for async operations
+- **Tables**: 
+  - `players`: Core player data (army info, stats, resources)
+  - `player_inventory`: Item storage system
+  - `cooldowns`: Time-based action restrictions
+- **Design**: Normalized schema with foreign key relationships
+
+### Discord Integration
+- **Framework**: discord.py with slash commands
+- **Features**: Interactive embeds, ephemeral responses, command synchronization
+- **UI Pattern**: Embed-based interface with color-coded feedback
+
+### Game Systems
+- **Combat**: Turn-based with power calculations and random elements
+- **Economy**: Coin-based system with multiple earning methods
+- **Progression**: Level-based upgrades and equipment tiers
+- **Cooldowns**: Time-based action limitations for balance
+
+## Data Flow
+
+1. **User Input**: Discord slash commands trigger bot handlers
+2. **Validation**: Input validation and cooldown checks
+3. **Business Logic**: Game mechanics processing in respective modules
+4. **Database Operations**: Async SQLite operations for persistence
+5. **Response Generation**: Embed creation and Discord API responses
+
+### Combat Flow
+- Attacker/defender power calculation
+- Random battle resolution with weighted outcomes
+- Resource transfer and casualty calculation
+- Database updates and cooldown application
+
+### Shop Flow
+- Item availability checking
+- Price validation against player resources
+- Inventory updates and resource deduction
+- Confirmation through Discord embeds
+
+## External Dependencies
+
+### Core Dependencies
+- **discord.py**: Discord API wrapper for bot functionality
+- **aiosqlite**: Async SQLite database operations
+- **asyncio**: Async/await pattern implementation
+
+### Python Standard Library
+- **json**: Data serialization
+- **time**: Timestamp and cooldown calculations
+- **random**: Battle outcomes and raid rewards
+- **typing**: Type hints for better code clarity
+
+## Deployment Strategy
+
+### Current Setup
+- **Platform**: Replit-based deployment
+- **Runtime**: Python 3.11 with Nix package management
+- **Database**: Local SQLite file storage
+- **Process**: Single-process bot with async event handling
+
+### Configuration
+- Environment variable for Discord bot token
+- Local file-based database storage
+- Automatic dependency installation via pip
+
+### Scalability Considerations
+- SQLite suitable for moderate player counts
+- Single-server architecture limits horizontal scaling
+- File-based storage requires backup strategies
+
+## Changelog
+
+```
+Changelog:
+- June 23, 2025: Initial Discord bot setup completed
+- June 23, 2025: Fixed all syntax errors and import conflicts
+- June 23, 2025: Bot successfully deployed and running with 8 Arabic commands
+- June 23, 2025: Database initialized with full game schema
+- June 23, 2025: All core systems operational (raids, combat, shop, missiles)
+```
+
+## User Preferences
+
+```
+Preferred communication style: Simple, everyday language.
+```
+
+## Technical Notes
+
+### Game Balance
+- Configurable cooldowns prevent spam abuse
+- Tiered pricing system encourages progression
+- Random elements maintain engagement
+- Resource scarcity drives strategic decisions
+
+### Code Quality
+- Modular design enables easy feature additions
+- Async patterns ensure responsive bot performance
+- Type hints improve maintainability
+- Arabic language support for UI elements
+
+### Security Considerations
+- SQL injection protection through parameterized queries
+- Rate limiting via cooldown systems
+- Input validation for all user commands
+- Ephemeral responses for sensitive information

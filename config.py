@@ -1,0 +1,154 @@
+import os
+
+class Config:
+    """Game configuration settings"""
+    
+    def __init__(self):
+        # Discord settings
+        self.DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "YOUR_DISCORD_BOT_TOKEN")
+        
+        # Database settings
+        self.DATABASE_PATH = "game.db"
+        
+        # Game balance settings
+        self.STARTING_SOLDIERS = 100
+        self.STARTING_COINS = 0
+        
+        # Cooldown settings (in seconds)
+        self.RAID_COOLDOWN = 300  # 5 minutes
+        self.ATTACK_COOLDOWN = 600  # 10 minutes
+        self.MISSILE_COOLDOWN = 900  # 15 minutes
+        
+        # Raid settings
+        self.RAID_BASE_COINS = 50
+        self.RAID_BONUS_COINS = 100
+        self.RAID_SOLDIER_LOSS_RATE = 0.15
+        self.RAID_MAX_LOSS_PERCENT = 0.3
+        
+        # Combat settings
+        self.MIN_ATTACK_LOSS = 0.05
+        self.MAX_ATTACK_LOSS = 0.7
+        self.COIN_STEAL_MIN = 100
+        self.COIN_STEAL_MAX = 500
+        
+        # Shop prices
+        self.SHOP_PRICES = {
+            'soldier': 5,
+            'soldier_pack_10': 45,
+            'soldier_pack_50': 200,
+            'soldier_pack_200': 900,
+            'base': 1000,
+            'base_upgrade': 2000,
+            'wall': 500,
+            'wall_pack_5': 2000,
+            'air_defense': 3000,
+            'air_defense_ammo': 100,
+            'destroyer_missile': 800,
+            'ballistic_missile': 1500,
+            'nuclear_missile': 5000,
+            'missile_base': 2500
+        }
+        
+        # Channel IDs (to be configured by server admins)
+        self.GAME_CHANNELS = {
+            'start': None,  # Channel for starting armies and attacks
+            'raids': None,  # Channel for monster raids
+            'shop': None,   # Channel for shopping
+        }
+        
+        # Rank thresholds
+        self.RANKS = [
+            (10000, "مارشال 🎖️"),
+            (5000, "جنرال ⭐"),
+            (2000, "عقيد 🔰"),
+            (1000, "رائد 🎯"),
+            (500, "نقيب ⚡"),
+            (200, "ملازم 🏅"),
+            (100, "جندي أول 🔰"),
+            (0, "مجند 👤")
+        ]
+        
+        # Monster types for raids
+        self.MONSTERS = [
+            {
+                "name": "ذئب بري",
+                "difficulty": 1,
+                "coins_min": 30,
+                "coins_max": 80,
+                "min_soldiers": 10
+            },
+            {
+                "name": "دب شرس",
+                "difficulty": 2,
+                "coins_min": 60,
+                "coins_max": 120,
+                "min_soldiers": 40
+            },
+            {
+                "name": "تنين صغير",
+                "difficulty": 3,
+                "coins_min": 100,
+                "coins_max": 200,
+                "min_soldiers": 80
+            },
+            {
+                "name": "عملاق الجبل",
+                "difficulty": 4,
+                "coins_min": 150,
+                "coins_max": 300,
+                "min_soldiers": 150
+            },
+            {
+                "name": "تنين النار",
+                "difficulty": 5,
+                "coins_min": 250,
+                "coins_max": 500,
+                "min_soldiers": 300
+            }
+        ]
+        
+        # Anti-cheat settings
+        self.MAX_RAIDS_PER_COMMAND = 10
+        self.MAX_SOLDIERS_PER_PURCHASE = 1000
+        self.SUSPICIOUS_ACTIVITY_THRESHOLD = 50  # Actions per hour
+        
+        # Embed colors
+        self.COLORS = {
+            'success': 0x00ff00,
+            'error': 0xff0000,
+            'info': 0x0099ff,
+            'warning': 0xffa500,
+            'raid': 0x8b4513,
+            'combat': 0xff4500,
+            'shop': 0x9370db
+        }
+        
+        # Game messages in Arabic
+        self.MESSAGES = {
+            'army_created': "تم إنشاء الجيش بنجاح! 🎖️",
+            'army_exists': "لديك جيش بالفعل!",
+            'no_army': "لا يوجد لديك جيش! استخدم أمر /البدء لإنشاء جيش",
+            'no_soldiers': "لا يوجد لديك جنود!",
+            'army_destroyed': "جيشك محطم، ابدأ من جديد",
+            'insufficient_coins': "ليس لديك عملات كافية!",
+            'cooldown_active': "انتظر قليلاً! ⏰",
+            'purchase_success': "تم الشراء بنجاح! ✅",
+            'attack_success': "هجوم ناجح! ⚔️",
+            'missile_intercepted': "تم اعتراض الصاروخ! 🛡️",
+            'system_error': "حدث خطأ في النظام"
+        }
+    
+    def get_rank(self, soldiers: int) -> str:
+        """Get military rank based on soldier count"""
+        for threshold, rank in self.RANKS:
+            if soldiers >= threshold:
+                return rank
+        return self.RANKS[-1][1]
+    
+    def get_color(self, color_type: str) -> int:
+        """Get embed color by type"""
+        return self.COLORS.get(color_type, self.COLORS['info'])
+    
+    def get_message(self, message_key: str) -> str:
+        """Get localized message"""
+        return self.MESSAGES.get(message_key, "رسالة غير محددة")
