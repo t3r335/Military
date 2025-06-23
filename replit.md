@@ -98,10 +98,15 @@ The system uses a service-oriented architecture where each module handles specif
 ```
 Changelog:
 - June 23, 2025: Initial Discord bot setup completed
-- June 23, 2025: Fixed all syntax errors and import conflicts
+- June 23, 2025: Fixed all syntax errors and import conflicts  
 - June 23, 2025: Bot successfully deployed and running with 8 Arabic commands
 - June 23, 2025: Database initialized with full game schema
 - June 23, 2025: All core systems operational (raids, combat, shop, missiles)
+- June 23, 2025: Added prefix commands (!جيش, !غارة, !متجر, !حالة, !هجوم)
+- June 23, 2025: Transformed mini-games into war-themed military missions
+- June 23, 2025: Added 5 military missions (!مبارزة, !استطلاع, !قنص, !تفكيك, !اقتحام)
+- June 23, 2025: Added CodeX team credits throughout all bot responses
+- June 23, 2025: Updated help system to include all new commands and war games
 ```
 
 ## User Preferences
