@@ -1662,66 +1662,282 @@ async def arms_trade(ctx, action=None):
     except Exception as e:
         print(f"Error in arms_trade: {e}")
 
-@bot.command(name="شرح")
-async def bot_explanation(ctx):
-    """Detailed bot explanation"""
-    try:
+class GameGuideView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=300)
+        self.current_page = "main"
+    
+    def get_main_embed(self):
         embed = discord.Embed(
-            title="📚 شرح البوت العسكري",
-            description="دليل شامل لاستخدام البوت الحربي",
-            color=0x1E90FF
+            title="🎖️ دليل اللعبة الشامل",
+            description="مرحباً بك في أقوى بوت حرب عسكرية على Discord!\n\n**تم تطويره بواسطة فريق CodeX 💻**\n\nاختر القسم الذي تريد معرفة المزيد عنه:",
+            color=0x8B0000
         )
-        
         embed.add_field(
-            name="🏁 البداية",
-            value="• ابدأ بأمر `!جيش [اسم]` لإنشاء جيشك\n• ستحصل على 100 جندي و 500 عملة\n• استخدم `!حالة` لمراقبة جيشك",
+            name="🚀 البداية السريعة",
+            value="تعلم كيفية بدء اللعب والأوامر الأساسية",
             inline=False
         )
-        
         embed.add_field(
-            name="💰 جمع الموارد",
-            value="• `!غارة` - مهاجمة الوحوش لكسب العملات\n• المهام العسكرية تعطي مكافآت أكبر\n• تداول الأسلحة في السوق السوداء",
+            name="⚔️ أنظمة القتال",
+            value="الغارات، الهجمات، والصواريخ النووية",
             inline=False
         )
-        
         embed.add_field(
-            name="🛒 التطوير",
-            value="• `!متجر` - شراء جنود ومعدات\n• `!قاعدة ترقية` - ترقية القاعدة للمستوى 5\n• `!مصنع` - تصنيع أسلحة متقدمة",
+            name="🛒 المتجر والاقتصاد",
+            value="كيفية شراء الجنود والأسلحة وإدارة العملات",
             inline=False
         )
-        
         embed.add_field(
-            name="⚔️ القتال",
-            value="• `!هجوم [@لاعب]` - مهاجمة اللاعبين\n• `!صاروخ [@لاعب]` - هجمات صاروخية\n• `!غزو [دولة]` - غزو الدول",
+            name="🏭 الأنظمة المتقدمة",
+            value="القوات الجوية، البحرية، والبرنامج النووي",
             inline=False
         )
-        
+        embed.add_field(
+            name="🎯 المهام والألعاب",
+            value="المهام العسكرية وألعاب التحدي",
+            inline=False
+        )
+        embed.add_field(
+            name="📊 النصائح والاستراتيجيات",
+            value="نصائح متقدمة لتطوير جيشك",
+            inline=False
+        )
+        return embed
+    
+    def get_quick_start_embed(self):
+        embed = discord.Embed(
+            title="🚀 البداية السريعة",
+            description="كيفية بدء اللعب والأوامر الأساسية",
+            color=0x00ff00
+        )
+        embed.add_field(
+            name="1️⃣ إنشاء الجيش",
+            value="`/البدء اسم_الجيش` أو `!جيش اسم_الجيش`\nتبدأ بـ 100 جندي و 0 عملة",
+            inline=False
+        )
+        embed.add_field(
+            name="2️⃣ جمع العملات",
+            value="`/غارة 5` أو `!غارة 5`\nاهجم على الوحوش لكسب العملات (كل 5 دقائق)",
+            inline=False
+        )
+        embed.add_field(
+            name="3️⃣ الشراء من المتجر",
+            value="`/متجر` أو `!متجر`\nاشتر جنود وأسلحة ودفاعات",
+            inline=False
+        )
+        embed.add_field(
+            name="4️⃣ مراقبة التقدم",
+            value="`/حالة` أو `!حالة`\nتابع إحصائياتك ورتبتك العسكرية",
+            inline=False
+        )
+        embed.add_field(
+            name="5️⃣ القتال",
+            value="`/هجوم @لاعب` أو `!هجوم @لاعب`\nهاجم لاعبين آخرين (كل 10 دقائق)",
+            inline=False
+        )
+        embed.set_footer(text="استخدم الأزرار للانتقال بين الأقسام | Dev by CodeX team 💻")
+        return embed
+    
+    def get_combat_embed(self):
+        embed = discord.Embed(
+            title="⚔️ أنظمة القتال",
+            description="كل ما تحتاج معرفته عن القتال والهجمات",
+            color=0xff4500
+        )
+        embed.add_field(
+            name="🐺 غارات الوحوش",
+            value="`/غارة [1-10]` - كل 5 دقائق\n• ذئب بري (30-80 عملة)\n• دب شرس (60-120 عملة)\n• تنين صغير (100-200 عملة)\n• عملاق الجبل (150-300 عملة)\n• تنين النار (250-500 عملة)",
+            inline=False
+        )
+        embed.add_field(
+            name="⚔️ هجمات اللاعبين",
+            value="`/هجوم @لاعب` - كل 10 دقائق\n• يعتمد على قوة الجيش\n• يمكن سرقة العملات\n• خسائر في الجنود\n• تأثير الدفاعات",
+            inline=False
+        )
+        embed.add_field(
+            name="🚀 الهجمات الصاروخية",
+            value="`/صواريخ @لاعب` - كل 15 دقيقة\n• صاروخ مدمر (100 ضرر)\n• صاروخ باليستي (200 ضرر)\n• صاروخ نووي (500 ضرر)\n• يمكن اعتراضها بالدفاع الجوي",
+            inline=False
+        )
+        embed.set_footer(text="استخدم الأزرار للانتقال بين الأقسام | Dev by CodeX team 💻")
+        return embed
+    
+    def get_economy_embed(self):
+        embed = discord.Embed(
+            title="🛒 المتجر والاقتصاد",
+            description="إدارة الموارد والشراء الذكي",
+            color=0x9370db
+        )
+        embed.add_field(
+            name="🪖 شراء الجنود",
+            value="• جندي واحد: 5 عملات\n• 10 جنود: 45 عملة\n• 50 جندي: 200 عملة\n• 200 جندي: 900 عملة",
+            inline=True
+        )
+        embed.add_field(
+            name="🛡️ الدفاعات",
+            value="• سور حماية: 500 عملة\n• 5 أسوار: 2000 عملة\n• دفاع جوي: 3000 عملة\n• ذخيرة دفاع: 100 عملة",
+            inline=True
+        )
+        embed.add_field(
+            name="🚀 الصواريخ",
+            value="• صاروخ مدمر: 800 عملة\n• صاروخ باليستي: 1500 عملة\n• صاروخ نووي: 5000 عملة\n• قاعدة صواريخ: 2500 عملة",
+            inline=True
+        )
+        embed.add_field(
+            name="🏰 القواعد",
+            value="• قاعدة عسكرية: 1000 عملة\n• ترقية قاعدة: 2000 عملة\n• تزيد قوة الجيش وتفتح خيارات جديدة",
+            inline=False
+        )
+        embed.add_field(
+            name="💡 نصائح اقتصادية",
+            value="• ابدأ بشراء الجنود أولاً\n• ابن الدفاعات لحماية مواردك\n• استثمر في قاعدة الصواريخ للهجمات القوية\n• نوع مصادر دخلك",
+            inline=False
+        )
+        embed.set_footer(text="استخدم الأزرار للانتقال بين الأقسام | Dev by CodeX team 💻")
+        return embed
+    
+    def get_advanced_embed(self):
+        embed = discord.Embed(
+            title="🏭 الأنظمة المتقدمة",
+            description="القوات المتخصصة والتقنيات المتطورة",
+            color=0x4169e1
+        )
+        embed.add_field(
+            name="✈️ القوات الجوية",
+            value="`!طيران شراء/غارة/حالة`\n• مقاتلة F-16 (800 عملة)\n• مقاتلة ميج-29 (1000 عملة)\n• قاذفة قنابل (1200 عملة)\n• طائرة استطلاع (600 عملة)",
+            inline=False
+        )
+        embed.add_field(
+            name="⚓ القوات البحرية",
+            value="`!بحرية شراء/هجوم/حالة`\n• مدمرة (1000 عملة)\n• غواصة (1500 عملة)\n• حاملة طائرات (3000 عملة)\n• زورق دورية (500 عملة)",
+            inline=False
+        )
         embed.add_field(
             name="☢️ البرنامج النووي",
-            value="• يتطلب قاعدة مستوى 2+\n• `!تخصيب` - إنتاج يورانيوم مخصب\n• `!نووية` - صنع أسلحة نووية مدمرة",
+            value="`!تخصيب` - تخصيب اليورانيوم (500 عملة)\n`!نووية` - صنع قنبلة نووية (2000 عملة + 10 كيلو يورانيوم)\nيتطلب قاعدة مستوى 2+",
             inline=False
         )
-        
         embed.add_field(
-            name="🚁 القوات المسلحة",
-            value="• `!طيران` - بناء وإدارة سلاح الطيران\n• `!بحرية` - تطوير القوات البحرية\n• كل قوة لها مهام خاصة ومخاطر",
+            name="🌍 غزو الدول",
+            value="`!غزو [دولة]` - غزو 10 دول مختلفة\nيتطلب 1000+ جندي و 1000 عملة\nمكافآت ضخمة عند النجاح",
             inline=False
         )
-        
+        embed.set_footer(text="استخدم الأزرار للانتقال بين الأقسام | Dev by CodeX team 💻")
+        return embed
+    
+    def get_missions_embed(self):
+        embed = discord.Embed(
+            title="🎯 المهام والألعاب",
+            description="مهام عسكرية تفاعلية ومكافآت إضافية",
+            color=0xffd700
+        )
         embed.add_field(
-            name="🎯 نصائح التفوق",
-            value="• لا تفقد كل جنودك وإلا سيحذف جيشك\n• ادافع عن قاعدتك بالأسوار والدفاع الجوي\n• استثمر في المنشآت طويلة المدى\n• تحالف مع لاعبين آخرين",
+            name="🗡️ المهام العسكرية",
+            value="`!مبارزة [سيف/رمح/درع]` - مبارزة تكتيكية\n`!استطلاع` - مهمة استطلاع خطيرة\n`!قنص` - تدريب القناصة\n`!تفكيك [لون]` - تفكيك القنابل\n`!اقتحام` - اقتحام قواعد العدو",
             inline=False
         )
-        
         embed.add_field(
-            name="⚠️ تحذيرات مهمة",
-            value="• العمليات محفوفة بالمخاطر\n• الفشل قد يؤدي لخسائر فادحة\n• خطط جيداً قبل العمليات الكبرى\n• راقب مواردك باستمرار",
+            name="🏭 الصناعات",
+            value="`!مصنع [سلاح]` - تصنيع الأسلحة المتقدمة\n`!قاعدة [عمل]` - إدارة القواعد العسكرية\n`!تجارة [عمل]` - تجارة الأسلحة",
             inline=False
         )
-        
-        embed.set_footer(text="Dev by CodeX team 💻 | دليل الاستخدام الشامل")
-        await ctx.send(embed=embed)
+        embed.add_field(
+            name="💰 المكافآت",
+            value="• المهام تعطي مكافآت أكبر من الغارات العادية\n• نجح في المهام لكسب معدات نادرة\n• بعض المهام تتطلب موارد للبدء\n• الفشل قد يؤدي لخسائر",
+            inline=False
+        )
+        embed.add_field(
+            name="🎖️ نظام الرتب",
+            value="مجند (0) → جندي أول (100) → ملازم (200) → نقيب (500) → رائد (1000) → عقيد (2000) → جنرال (5000) → مارشال (10000+)",
+            inline=False
+        )
+        embed.set_footer(text="استخدم الأزرار للانتقال بين الأقسام | Dev by CodeX team 💻")
+        return embed
+    
+    def get_strategies_embed(self):
+        embed = discord.Embed(
+            title="📊 النصائح والاستراتيجيات",
+            description="استراتيجيات متقدمة لبناء إمبراطوريتك العسكرية",
+            color=0x32cd32
+        )
+        embed.add_field(
+            name="🚀 استراتيجية البداية المثلى",
+            value="1. ابدأ بالغارات لجمع 1000 عملة\n2. اشتر 200 جندي إضافي\n3. ابن قاعدة عسكرية\n4. اشتر دفاعات أساسية\n5. ابدأ بمهاجمة اللاعبين الضعفاء",
+            inline=False
+        )
+        embed.add_field(
+            name="⚔️ استراتيجيات القتال",
+            value="• هاجم اللاعبين الأضعف أولاً\n• بناء الدفاعات يقلل خسائرك\n• الصواريخ فعالة ضد القواعد المحصنة\n• استخدم الطيران ضد الأعداء البعيدين",
+            inline=False
+        )
+        embed.add_field(
+            name="💰 إدارة الاقتصاد",
+            value="• احتفظ بـ 20% من عملاتك للطوارئ\n• استثمر في مصادر دخل متنوعة\n• الدفاعات استثمار طويل المدى\n• لا تخزن عملات كثيرة (هدف للسرقة)",
+            inline=False
+        )
+        embed.add_field(
+            name="🏆 الوصول للمراتب العليا",
+            value="• ركز على النمو المتوازن\n• شارك في جميع أنشطة اللعبة\n• ابن تحالفات مع لاعبين آخرين\n• طور تخصصك (جوي/بحري/نووي)",
+            inline=False
+        )
+        embed.add_field(
+            name="⚠️ أخطاء شائعة",
+            value="• لا تنفق كل عملاتك على الجنود فقط\n• لا تهمل الدفاعات\n• لا تهاجم أعداء أقوى منك\n• لا تترك التبريدات تنتهي دون استغلالها",
+            inline=False
+        )
+        embed.set_footer(text="استخدم الأزرار للانتقال بين الأقسام | Dev by CodeX team 💻")
+        return embed
+    
+    @discord.ui.button(label="🏠 الرئيسية", style=discord.ButtonStyle.primary, row=0)
+    async def main_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.current_page = "main"
+        embed = self.get_main_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+    
+    @discord.ui.button(label="🚀 البداية", style=discord.ButtonStyle.success, row=0)
+    async def quick_start_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.current_page = "quick_start"
+        embed = self.get_quick_start_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+    
+    @discord.ui.button(label="⚔️ القتال", style=discord.ButtonStyle.danger, row=0)
+    async def combat_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.current_page = "combat"
+        embed = self.get_combat_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+    
+    @discord.ui.button(label="🛒 المتجر", style=discord.ButtonStyle.secondary, row=1)
+    async def economy_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.current_page = "economy"
+        embed = self.get_economy_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+    
+    @discord.ui.button(label="🏭 متقدم", style=discord.ButtonStyle.primary, row=1)
+    async def advanced_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.current_page = "advanced"
+        embed = self.get_advanced_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+    
+    @discord.ui.button(label="🎯 المهام", style=discord.ButtonStyle.success, row=1)
+    async def missions_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.current_page = "missions"
+        embed = self.get_missions_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+    
+    @discord.ui.button(label="📊 نصائح", style=discord.ButtonStyle.secondary, row=2)
+    async def strategies_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.current_page = "strategies"
+        embed = self.get_strategies_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+
+@bot.command(name="شرح")
+async def bot_explanation(ctx):
+    """Detailed bot explanation with interactive navigation"""
+    try:
+        view = GameGuideView()
+        embed = view.get_main_embed()
+        await ctx.send(embed=embed, view=view)
         
     except Exception as e:
         print(f"Error in bot_explanation: {e}")
@@ -2152,6 +2368,176 @@ async def admin_remove_cooldown(ctx, user: discord.Member, cooldown_type: str = 
     except Exception as e:
         print(f"Error in admin_remove_cooldown: {e}")
 
+class AdminGuideView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=300)
+        self.current_page = "main"
+    
+    def get_main_embed(self):
+        embed = discord.Embed(
+            title="🔧 دليل الأوامر الإدارية",
+            description="أوامر مخصصة للمشرفين والمديرين فقط\n\n**⚠️ سرية عالية - للمشرفين فقط**",
+            color=0xff6600
+        )
+        embed.add_field(
+            name="💰 إدارة الموارد",
+            value="منح العملات والجنود والأسلحة للاعبين",
+            inline=False
+        )
+        embed.add_field(
+            name="🛠️ إدارة اللاعبين",
+            value="حذف وتعديل ومراقبة بيانات اللاعبين",
+            inline=False
+        )
+        embed.add_field(
+            name="⏰ إدارة النظام",
+            value="إزالة التبريدات وإدارة القيود الزمنية",
+            inline=False
+        )
+        embed.add_field(
+            name="📊 المراقبة والتحليل",
+            value="مراقبة الأنشطة وتحليل البيانات",
+            inline=False
+        )
+        embed.set_footer(text="استخدم الأزرار للتنقل | أوامر سرية")
+        return embed
+    
+    def get_resources_embed(self):
+        embed = discord.Embed(
+            title="💰 إدارة الموارد",
+            description="أوامر منح الموارد للاعبين",
+            color=0x00ff00
+        )
+        embed.add_field(
+            name="💰 منح العملات",
+            value="`!منح_عملات @لاعب [مبلغ]`\nمثال: `!منح_عملات @User 5000`",
+            inline=False
+        )
+        embed.add_field(
+            name="🪖 منح الجنود",
+            value="`!منح_جنود @لاعب [عدد]`\nمثال: `!منح_جنود @User 1000`",
+            inline=False
+        )
+        embed.add_field(
+            name="🚀 منح الأسلحة",
+            value="`!منح_أسلحة @لاعب [نوع] [اسم] [كمية]`\nمثال: `!منح_أسلحة @User missiles \"صاروخ نووي\" 5`",
+            inline=False
+        )
+        embed.add_field(
+            name="📦 أنواع الأسلحة المتاحة",
+            value="• `missiles` - الصواريخ\n• `aircraft` - الطائرات\n• `ships` - السفن\n• `nuclear` - الأسلحة النووية\n• `weapons` - الأسلحة التقليدية\n• `defense` - معدات الدفاع",
+            inline=False
+        )
+        embed.set_footer(text="الأوامر تُحذف تلقائياً بعد الاستخدام")
+        return embed
+    
+    def get_players_embed(self):
+        embed = discord.Embed(
+            title="🛠️ إدارة اللاعبين",
+            description="أوامر التحكم في بيانات اللاعبين",
+            color=0xff4500
+        )
+        embed.add_field(
+            name="🔍 معلومات اللاعب",
+            value="`!معلومات_لاعب @لاعب`\nعرض جميع بيانات اللاعب المفصلة",
+            inline=False
+        )
+        embed.add_field(
+            name="🏰 تعديل القاعدة",
+            value="`!تعديل_قاعدة @لاعب [مستوى]`\nمثال: `!تعديل_قاعدة @User 5`",
+            inline=False
+        )
+        embed.add_field(
+            name="🗑️ حذف اللاعب",
+            value="`!حذف_لاعب @لاعب`\nحذف جيش اللاعب بالكامل (خطير!)",
+            inline=False
+        )
+        embed.add_field(
+            name="⚠️ تحذير",
+            value="حذف اللاعب يزيل جميع بياناته نهائياً\nتأكد من صحة القرار قبل التنفيذ",
+            inline=False
+        )
+        embed.set_footer(text="استخدم بحذر - التغييرات لا يمكن التراجع عنها")
+        return embed
+    
+    def get_system_embed(self):
+        embed = discord.Embed(
+            title="⏰ إدارة النظام",
+            description="أوامر إدارة التبريدات والقيود",
+            color=0x00ffff
+        )
+        embed.add_field(
+            name="⏰ إزالة جميع التبريدات",
+            value="`!إزالة_تبريد @لاعب`\nإزالة جميع التبريدات للاعب",
+            inline=False
+        )
+        embed.add_field(
+            name="🎯 إزالة تبريد محدد",
+            value="`!إزالة_تبريد @لاعب [نوع]`\nأنواع التبريد:\n• `raid` - تبريد الغارات\n• `attack` - تبريد الهجمات\n• `missile` - تبريد الصواريخ",
+            inline=False
+        )
+        embed.add_field(
+            name="📋 عرض الأوامر",
+            value="`!أوامر_إدارية`\nعرض هذا الدليل التفاعلي",
+            inline=False
+        )
+        embed.set_footer(text="إزالة التبريدات تسمح بالاستخدام الفوري")
+        return embed
+    
+    def get_monitoring_embed(self):
+        embed = discord.Embed(
+            title="📊 المراقبة والتحليل",
+            description="أدوات مراقبة الأنشطة والإحصائيات",
+            color=0x9370db
+        )
+        embed.add_field(
+            name="🔍 تتبع الأنشطة",
+            value="• مراقبة تلقائية للأنشطة المشبوهة\n• تسجيل جميع المعاملات الكبيرة\n• إنذارات عند اكتشاف غش محتمل",
+            inline=False
+        )
+        embed.add_field(
+            name="📈 الإحصائيات",
+            value="• إحصائيات استخدام الأوامر\n• تقارير النشاط اليومي\n• إحصائيات اللاعبين النشطين",
+            inline=False
+        )
+        embed.add_field(
+            name="🛡️ الأمان",
+            value="• جميع الأوامر الإدارية محفوظة في السجل\n• الوصول محدود للمشرفين المحددين فقط\n• حذف تلقائي للأوامر الحساسة",
+            inline=False
+        )
+        embed.add_field(
+            name="📝 السجلات",
+            value="جميع الأنشطة الإدارية يتم تسجيلها تلقائياً للمراجعة والتدقيق",
+            inline=False
+        )
+        embed.set_footer(text="المراقبة تعمل على مدار الساعة")
+        return embed
+    
+    @discord.ui.button(label="🏠 الرئيسية", style=discord.ButtonStyle.primary, row=0)
+    async def main_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        embed = self.get_main_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+    
+    @discord.ui.button(label="💰 الموارد", style=discord.ButtonStyle.success, row=0)
+    async def resources_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        embed = self.get_resources_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+    
+    @discord.ui.button(label="🛠️ اللاعبين", style=discord.ButtonStyle.danger, row=0)
+    async def players_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        embed = self.get_players_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+    
+    @discord.ui.button(label="⏰ النظام", style=discord.ButtonStyle.secondary, row=1)
+    async def system_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        embed = self.get_system_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+    
+    @discord.ui.button(label="📊 المراقبة", style=discord.ButtonStyle.primary, row=1)
+    async def monitoring_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        embed = self.get_monitoring_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+
 @bot.command(name="أوامر_إدارية", hidden=True)
 async def admin_commands_list(ctx):
     """List all admin commands (Admin only)"""
@@ -2160,9 +2546,25 @@ async def admin_commands_list(ctx):
             await ctx.message.delete()
             return
         
+        view = AdminGuideView()
+        embed = view.get_main_embed()
+        await ctx.send(embed=embed, view=view, delete_after=300)
+        await ctx.message.delete()
+        
+    except Exception as e:
+        print(f"Error in admin_commands_list: {e}")
+
+@bot.command(name="إدارة", hidden=True, aliases=["ادارة", "إداره", "اداره"])
+async def admin_quick_access(ctx):
+    """Quick access to admin commands (Admin only)"""
+    try:
+        if not config.is_admin(ctx.author.id):
+            await ctx.message.delete()
+            return
+        
         embed = discord.Embed(
-            title="🔧 الأوامر الإدارية المخفية",
-            description="أوامر مخصصة للإدارة فقط",
+            title="🔧 الوصول السريع للإدارة",
+            description="أوامر الإدارة الأساسية للوصول السريع",
             color=0xff6600
         )
         
@@ -2176,6 +2578,32 @@ async def admin_commands_list(ctx):
         
         embed.add_field(
             name="🛠️ إدارة اللاعبين",
+            value="`!حذف_لاعب @لاعب` - حذف لاعب كاملاً\n"
+                  "`!تعديل_قاعدة @لاعب مستوى` - تعديل مستوى القاعدة\n"
+                  "`!معلومات_لاعب @لاعب` - معلومات مفصلة",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="⏰ إدارة التبريد",
+            value="`!إزالة_تبريد @لاعب [نوع]` - إزالة تبريد\n"
+                  "أنواع التبريد: raid, attack, missile",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="📝 أمثلة الاستخدام",
+            value="```\n!منح_عملات @User 1000\n!منح_جنود @User 500\n!منح_أسلحة @User missiles \"صاروخ نووي\" 5\n!إزالة_تبريد @User raid```",
+            inline=False
+        )
+        
+        embed.set_footer(text="أوامر إدارية مخفية | Dev by CodeX team 💻")
+        
+        await ctx.send(embed=embed, delete_after=120)
+        await ctx.message.delete()
+        
+    except Exception as e:
+        print(f"Error in admin_quick_access: {e}")
             value="`!حذف_لاعب @لاعب` - حذف لاعب كاملاً\n"
                   "`!تعديل_قاعدة @لاعب مستوى` - تعديل مستوى القاعدة\n"
                   "`!معلومات_لاعب @لاعب` - معلومات مفصلة",
