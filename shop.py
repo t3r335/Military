@@ -259,9 +259,13 @@ class CategoryView(discord.ui.View):
             result = await self.shop.purchase_item(interaction.user.id, self.category, item_name)
             
             if result['success']:
+                # Get updated player data to show new balance
+                updated_player = await self.shop.db.get_player(interaction.user.id)
+                remaining_coins = updated_player['coins'] if updated_player else 0
+                
                 embed = discord.Embed(
                     title="✅ تم الشراء بنجاح!",
-                    description=result['message'],
+                    description=f"{result['message']}\n\n💰 **رصيدك الحالي:** {remaining_coins} عملة",
                     color=0x00ff00
                 )
             else:

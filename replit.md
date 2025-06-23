@@ -118,6 +118,8 @@ Changelog:
 - June 23, 2025: Implemented weapons catalog (!أسلحة) showing all available equipment
 - June 23, 2025: Created beginner's guide (!بداية) with step-by-step instructions
 - June 23, 2025: Fixed weapons command with Arabic character aliases support
+- June 23, 2025: Enhanced shop system to display remaining coins after each purchase
+- June 23, 2025: Updated all purchasing systems (air force, navy, factory, base, trading) to show current balance
 ```
 
 ## User Preferences

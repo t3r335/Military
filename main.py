@@ -1135,6 +1135,10 @@ async def air_force(ctx, action=None):
             await db.spend_coins(ctx.author.id, aircraft['cost'])
             await db.add_item(ctx.author.id, 'aircraft', aircraft['name'], 1)
             
+            # Get updated player data
+            updated_player = await db.get_player(ctx.author.id)
+            remaining_coins = updated_player['coins'] if updated_player else 0
+            
             embed = discord.Embed(
                 title="✈️ شراء طائرة",
                 description=f"تم شراء **{aircraft['name']}** بنجاح!",
@@ -1142,6 +1146,7 @@ async def air_force(ctx, action=None):
             )
             embed.add_field(name="💰 التكلفة", value=f"{aircraft['cost']} عملة", inline=True)
             embed.add_field(name="⚡ القوة القتالية", value=f"{aircraft['power']}", inline=True)
+            embed.add_field(name="💰 رصيدك الحالي", value=f"{remaining_coins} عملة", inline=False)
             
         elif action.lower() == "غارة":
             inventory = await db.get_player_inventory(ctx.author.id)
@@ -1249,6 +1254,10 @@ async def navy(ctx, action=None):
             await db.spend_coins(ctx.author.id, ship['cost'])
             await db.add_item(ctx.author.id, 'navy', ship['name'], 1)
             
+            # Get updated player data
+            updated_player = await db.get_player(ctx.author.id)
+            remaining_coins = updated_player['coins'] if updated_player else 0
+            
             embed = discord.Embed(
                 title="⚓ بناء سفينة حربية",
                 description=f"تم بناء **{ship['name']}** بنجاح!",
@@ -1257,6 +1266,7 @@ async def navy(ctx, action=None):
             embed.add_field(name="💰 التكلفة", value=f"{ship['cost']} عملة", inline=True)
             embed.add_field(name="⚡ القوة البحرية", value=f"{ship['power']}", inline=True)
             embed.add_field(name="👥 الطاقم", value=f"{ship['crew']} بحار", inline=True)
+            embed.add_field(name="💰 رصيدك الحالي", value=f"{remaining_coins} عملة", inline=False)
             
         elif action.lower() == "هجوم":
             inventory = await db.get_player_inventory(ctx.author.id)
@@ -1389,6 +1399,11 @@ async def weapons_factory(ctx, weapon_type=None):
             embed.add_field(name="📝 الوصف", value=weapon['description'], inline=True)
             
             await db.add_item(ctx.author.id, 'weapons', weapon_type, quantity)
+            
+            # Get updated player data
+            updated_player = await db.get_player(ctx.author.id)
+            remaining_coins = updated_player['coins'] if updated_player else 0
+            embed.add_field(name="💰 رصيدك الحالي", value=f"{remaining_coins} عملة", inline=False)
         else:
             embed.description = f"**فشل التصنيع!** ⚠️\n\nحدث عطل في خط الإنتاج"
             embed.color = 0xff6600
@@ -1443,6 +1458,10 @@ async def military_base(ctx, action=None):
             await db.spend_coins(ctx.author.id, facility['cost'])
             await db.add_item(ctx.author.id, 'facilities', facility['name'], 1)
             
+            # Get updated player data
+            updated_player = await db.get_player(ctx.author.id)
+            remaining_coins = updated_player['coins'] if updated_player else 0
+            
             embed = discord.Embed(
                 title="🏗️ بناء منشأة عسكرية",
                 description=f"تم بناء **{facility['name']}** بنجاح!",
@@ -1450,6 +1469,7 @@ async def military_base(ctx, action=None):
             )
             embed.add_field(name="💰 التكلفة", value=f"{facility['cost']} عملة", inline=True)
             embed.add_field(name="🏗️ النوع", value=facility['type'], inline=True)
+            embed.add_field(name="💰 رصيدك الحالي", value=f"{remaining_coins} عملة", inline=False)
             
         elif action.lower() == "ترقية":
             if player.get('base_level', 0) >= 5:
@@ -1467,6 +1487,10 @@ async def military_base(ctx, action=None):
             new_level = player.get('base_level', 0) + 1
             await db.update_player(ctx.author.id, base_level=new_level)
             
+            # Get updated player data
+            updated_player = await db.get_player(ctx.author.id)
+            remaining_coins = updated_player['coins'] if updated_player else 0
+            
             embed = discord.Embed(
                 title="⬆️ ترقية القاعدة العسكرية",
                 description=f"تم ترقية القاعدة إلى المستوى {new_level}!",
@@ -1474,6 +1498,7 @@ async def military_base(ctx, action=None):
             )
             embed.add_field(name="💰 التكلفة", value=f"{upgrade_cost} عملة", inline=True)
             embed.add_field(name="📈 المستوى الجديد", value=f"{new_level}/5", inline=True)
+            embed.add_field(name="💰 رصيدك الحالي", value=f"{remaining_coins} عملة", inline=False)
             
             # Level benefits
             benefits = {
@@ -1587,6 +1612,10 @@ async def arms_trade(ctx, action=None):
             await db.spend_coins(ctx.author.id, deal['price'])
             await db.add_item(ctx.author.id, 'materials', deal['item'], deal['quantity'])
             
+            # Get updated player data
+            updated_player = await db.get_player(ctx.author.id)
+            remaining_coins = updated_player['coins'] if updated_player else 0
+            
             embed = discord.Embed(
                 title="💼 صفقة ناجحة",
                 description=f"تم شراء **{deal['quantity']}x {deal['item']}** من السوق السوداء",
@@ -1594,6 +1623,7 @@ async def arms_trade(ctx, action=None):
             )
             embed.add_field(name="💰 السعر", value=f"{deal['price']} عملة", inline=True)
             embed.add_field(name="📦 الكمية", value=f"{deal['quantity']}", inline=True)
+            embed.add_field(name="💰 رصيدك الحالي", value=f"{remaining_coins} عملة", inline=False)
             
         elif action.lower() == "بيع":
             inventory = await db.get_player_inventory(ctx.author.id)
@@ -1611,6 +1641,10 @@ async def arms_trade(ctx, action=None):
             await db.use_item(ctx.author.id, 'weapons', weapon_name, 1)
             await db.add_coins(ctx.author.id, sell_price)
             
+            # Get updated player data
+            updated_player = await db.get_player(ctx.author.id)
+            remaining_coins = updated_player['coins'] if updated_player else 0
+            
             embed = discord.Embed(
                 title="💰 بيع ناجح",
                 description=f"تم بيع **{weapon_name}** في السوق السوداء",
@@ -1618,6 +1652,7 @@ async def arms_trade(ctx, action=None):
             )
             embed.add_field(name="💰 السعر", value=f"{sell_price} عملة", inline=True)
             embed.add_field(name="🔫 السلاح", value=weapon_name, inline=True)
+            embed.add_field(name="💰 رصيدك الحالي", value=f"{remaining_coins} عملة", inline=False)
             embed.set_footer(text="Dev by CodeX team 💻 | السوق السوداء")
             await ctx.send(embed=embed)
         else:
