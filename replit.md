@@ -138,6 +138,7 @@ Changelog:
 - June 23, 2025: Added channel authorization system - all commands require /setchannel to be used first
 - June 23, 2025: Implemented command blocking for unauthorized channels with informative error messages
 - June 23, 2025: Added /help slash command with interactive navigation (works in all channels)
+- June 23, 2025: Added /جيش slash command for army creation with channel authorization check
 ```
 
 ## User Preferences

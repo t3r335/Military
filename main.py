@@ -100,6 +100,94 @@ async def help_slash(interaction: discord.Interaction):
         embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ في عرض المساعدة")
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
+@bot.tree.command(name="جيش", description="إنشاء جيش جديد")
+async def army_slash(interaction: discord.Interaction, اسم_الجيش: str):
+    """Create a new army - slash command version"""
+    try:
+        user_id = interaction.user.id
+        username = interaction.user.display_name
+        
+        # Check if channel is authorized
+        if not await is_authorized_channel(interaction):
+            embed = discord.Embed(
+                title="❌ القناة غير مُصرح بها",
+                description="يجب على المشرف استخدام `/setchannel` أولاً لتفعيل البوت في هذه القناة",
+                color=0xFF0000
+            )
+            await interaction.response.send_message(embed=embed, ephemeral=True)
+            return
+        
+        # Check if player already exists
+        existing_player = await db.get_player(user_id)
+        if existing_player:
+            embed = discord.Embed(
+                title="⚠️ لديك جيش بالفعل!",
+                description=f"جيشك **{existing_player['army_name']}** موجود بالفعل!\n"
+                           f"استخدم `!حالة` لعرض معلومات جيشك",
+                color=0xFFAA00
+            )
+            await interaction.response.send_message(embed=embed, ephemeral=True)
+            return
+        
+        # Validate army name
+        if not اسم_الجيش or len(اسم_الجيش.strip()) < 2:
+            embed = discord.Embed(
+                title="❌ اسم الجيش غير صالح",
+                description="يجب أن يكون اسم الجيش أطول من حرفين",
+                color=0xFF0000
+            )
+            await interaction.response.send_message(embed=embed, ephemeral=True)
+            return
+        
+        if len(اسم_الجيش) > 50:
+            embed = discord.Embed(
+                title="❌ اسم الجيش طويل جداً",
+                description="يجب أن يكون اسم الجيش أقل من 50 حرف",
+                color=0xFF0000
+            )
+            await interaction.response.send_message(embed=embed, ephemeral=True)
+            return
+        
+        # Create new player
+        success = await db.create_player(user_id, username, اسم_الجيش.strip())
+        
+        if success:
+            embed = discord.Embed(
+                title="🎖️ تم إنشاء الجيش بنجاح!",
+                description=f"**{اسم_الجيش}** جيشك الجديد تم إنشاؤه بنجاح!\n\n"
+                           f"📊 **معلومات الجيش:**\n"
+                           f"👥 الجنود: 100\n"
+                           f"💰 العملات: 1000\n"
+                           f"🏰 القاعدة: المستوى 1\n\n"
+                           f"استخدم `!حالة` لعرض تفاصيل جيشك\n"
+                           f"استخدم `!متجر` لشراء معدات جديدة\n"
+                           f"استخدم `!غارة` لبدء الغارات\n\n"
+                           f"🎯 **نصائح للمبتدئين:**\n"
+                           f"• ابدأ بالغارات لكسب العملات والخبرة\n"
+                           f"• طور قاعدتك ودفاعاتك\n"
+                           f"• اشترِ أسلحة ومعدات أفضل\n"
+                           f"• استخدم `!مساعدة` للحصول على دليل مفصل\n\n"
+                           f"**Developed by CodeX team 💻**",
+                color=0x00FF00
+            )
+            await interaction.response.send_message(embed=embed)
+        else:
+            embed = discord.Embed(
+                title="❌ فشل في إنشاء الجيش",
+                description="حدث خطأ أثناء إنشاء الجيش. حاول مرة أخرى.",
+                color=0xFF0000
+            )
+            await interaction.response.send_message(embed=embed, ephemeral=True)
+            
+    except Exception as e:
+        print(f"Error in army_slash command: {e}")
+        embed = discord.Embed(
+            title="❌ حدث خطأ",
+            description="حدث خطأ أثناء معالجة الأمر. حاول مرة أخرى.",
+            color=0xFF0000
+        )
+        await interaction.response.send_message(embed=embed, ephemeral=True)
+
 # Command authorization decorator
 def require_authorized_channel():
     async def predicate(ctx):
