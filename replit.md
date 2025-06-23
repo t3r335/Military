@@ -114,6 +114,8 @@ Changelog:
 - June 23, 2025: Created advanced weapons factory (!مصنع) with material requirements
 - June 23, 2025: Implemented military base infrastructure (!قاعدة) with facility construction
 - June 23, 2025: Added arms trading system (!تجارة) with black market operations
+- June 23, 2025: Added comprehensive bot explanation (!شرح) with detailed usage guide
+- June 23, 2025: Implemented weapons catalog (!أسلحة) showing all available equipment
 ```
 
 ## User Preferences

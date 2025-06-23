@@ -875,7 +875,7 @@ async def commands_list(ctx):
         
         embed.add_field(
             name="ℹ️ معلومات وأوامر إضافية",
-            value="`!أوامر` - قائمة الأوامر\n`/المتصدرين` - قائمة أقوى الجيوش\n`/مساعدة` - المساعدة التفصيلية",
+            value="`!أوامر` - قائمة الأوامر\n`!شرح` - شرح البوت بالتفصيل\n`!أسلحة` - دليل الأسلحة الشامل\n`/المتصدرين` - قائمة أقوى الجيوش\n`/مساعدة` - المساعدة التفصيلية",
             inline=False
         )
         
@@ -1626,6 +1626,134 @@ async def arms_trade(ctx, action=None):
         
     except Exception as e:
         print(f"Error in arms_trade: {e}")
+
+@bot.command(name="شرح")
+async def bot_explanation(ctx):
+    """Detailed bot explanation"""
+    try:
+        embed = discord.Embed(
+            title="📚 شرح البوت العسكري",
+            description="دليل شامل لاستخدام البوت الحربي",
+            color=0x1E90FF
+        )
+        
+        embed.add_field(
+            name="🏁 البداية",
+            value="• ابدأ بأمر `!جيش [اسم]` لإنشاء جيشك\n• ستحصل على 100 جندي و 500 عملة\n• استخدم `!حالة` لمراقبة جيشك",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="💰 جمع الموارد",
+            value="• `!غارة` - مهاجمة الوحوش لكسب العملات\n• المهام العسكرية تعطي مكافآت أكبر\n• تداول الأسلحة في السوق السوداء",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="🛒 التطوير",
+            value="• `!متجر` - شراء جنود ومعدات\n• `!قاعدة ترقية` - ترقية القاعدة للمستوى 5\n• `!مصنع` - تصنيع أسلحة متقدمة",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="⚔️ القتال",
+            value="• `!هجوم [@لاعب]` - مهاجمة اللاعبين\n• `!صاروخ [@لاعب]` - هجمات صاروخية\n• `!غزو [دولة]` - غزو الدول",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="☢️ البرنامج النووي",
+            value="• يتطلب قاعدة مستوى 2+\n• `!تخصيب` - إنتاج يورانيوم مخصب\n• `!نووية` - صنع أسلحة نووية مدمرة",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="🚁 القوات المسلحة",
+            value="• `!طيران` - بناء وإدارة سلاح الطيران\n• `!بحرية` - تطوير القوات البحرية\n• كل قوة لها مهام خاصة ومخاطر",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="🎯 نصائح التفوق",
+            value="• لا تفقد كل جنودك وإلا سيحذف جيشك\n• ادافع عن قاعدتك بالأسوار والدفاع الجوي\n• استثمر في المنشآت طويلة المدى\n• تحالف مع لاعبين آخرين",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="⚠️ تحذيرات مهمة",
+            value="• العمليات محفوفة بالمخاطر\n• الفشل قد يؤدي لخسائر فادحة\n• خطط جيداً قبل العمليات الكبرى\n• راقب مواردك باستمرار",
+            inline=False
+        )
+        
+        embed.set_footer(text="Dev by CodeX team 💻 | دليل الاستخدام الشامل")
+        await ctx.send(embed=embed)
+        
+    except Exception as e:
+        print(f"Error in bot_explanation: {e}")
+
+@bot.command(name="أسلحة")
+async def weapons_list(ctx):
+    """Show all available weapons and equipment"""
+    try:
+        embed = discord.Embed(
+            title="🔫 دليل الأسلحة والمعدات",
+            description="جميع الأسلحة والمعدات المتاحة في البوت",
+            color=0x8B0000
+        )
+        
+        embed.add_field(
+            name="🛒 أسلحة المتجر",
+            value="• **AK-47** - 50 عملة\n• **قاذف RPG** - 150 عملة\n• **قناص** - 100 عملة\n• **رشاش ثقيل** - 200 عملة",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="🚀 الصواريخ",
+            value="• **صاروخ كاتيوشا** - 200 عملة\n• **صاروخ باتريوت** - 500 عملة\n• **صاروخ سكود** - 800 عملة\n• **صاروخ توماهوك** - 1200 عملة",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="🏭 أسلحة المصنع",
+            value="• **دبابة** - 1200 عملة + 100 معدن\n• **طائرة مقاتلة** - 1800 عملة + 150 معدن\n• **صاروخ موجه** - 800 عملة + 80 معدن\n• **مدفعية ثقيلة** - 600 عملة + 60 معدن\n• **ألغام** - 200 عملة + 20 معدن",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="✈️ الطائرات",
+            value="• **مقاتلة F-16** - 800 عملة\n• **مقاتلة ميج-29** - 1000 عملة\n• **قاذفة قنابل** - 1200 عملة\n• **طائرة استطلاع** - 600 عملة",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="🚢 السفن الحربية",
+            value="• **مدمرة** - 1500 عملة\n• **فرقاطة** - 2000 عملة\n• **غواصة هجومية** - 2500 عملة\n• **حاملة طائرات** - 5000 عملة",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="☢️ الأسلحة النووية",
+            value="• **قنبلة نووية تكتيكية** - 50 كيلوطن\n• **قنبلة نووية استراتيجية** - 100 كيلوطن\n• **رأس نووي باليستي** - 150 كيلوطن\n*يتطلب 10 كيلو يورانيوم مخصب + 2000 عملة*",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="🏗️ منشآت القاعدة",
+            value="• **مطار عسكري** - 3000 عملة\n• **ميناء حربي** - 3500 عملة\n• **مصنع ذخيرة** - 2500 عملة\n• **مركز قيادة** - 4000 عملة\n• **مستشفى عسكري** - 2000 عملة",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="💡 ملاحظات مهمة",
+            value="• بعض الأسلحة تتطلب مستوى قاعدة معين\n• الأسلحة المتقدمة تحتاج مواد خام\n• استخدم `!متجر` أو `!مصنع` للشراء\n• الأسعار قابلة للتغيير حسب السوق",
+            inline=False
+        )
+        
+        embed.set_footer(text="Dev by CodeX team 💻 | كتالوج الأسلحة الشامل")
+        await ctx.send(embed=embed)
+        
+    except Exception as e:
+        print(f"Error in weapons_list: {e}")
 
 # Error handler
 @bot.event
