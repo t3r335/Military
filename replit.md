@@ -120,6 +120,9 @@ Changelog:
 - June 23, 2025: Fixed weapons command with Arabic character aliases support
 - June 23, 2025: Enhanced shop system to display remaining coins after each purchase
 - June 23, 2025: Updated all purchasing systems (air force, navy, factory, base, trading) to show current balance
+- June 23, 2025: Added comprehensive admin command system with hidden commands for game masters
+- June 23, 2025: Created admin_config.py for easy admin user management
+- June 23, 2025: Implemented secure admin commands for resource management, player control, and cooldown removal
 ```
 
 ## User Preferences

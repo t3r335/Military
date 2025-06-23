@@ -1,4 +1,10 @@
 import os
+try:
+    from admin_config import ADMIN_USER_IDS, BOT_OWNER_ID
+except ImportError:
+    # Fallback if admin_config.py doesn't exist
+    ADMIN_USER_IDS = []
+    BOT_OWNER_ID = None
 
 class Config:
     """Game configuration settings"""
@@ -9,6 +15,16 @@ class Config:
         
         # Database settings
         self.DATABASE_PATH = "game.db"
+        
+        # Admin settings from admin_config.py
+        self.ADMIN_IDS = ADMIN_USER_IDS.copy()
+        
+        # Bot owner ID (can be set via environment variable or admin_config.py)
+        self.OWNER_ID = os.getenv("OWNER_ID", BOT_OWNER_ID)
+        if self.OWNER_ID:
+            self.OWNER_ID = int(self.OWNER_ID)
+            if self.OWNER_ID not in self.ADMIN_IDS:
+                self.ADMIN_IDS.append(self.OWNER_ID)
         
         # Game balance settings
         self.STARTING_SOLDIERS = 100
@@ -148,6 +164,14 @@ class Config:
     def get_color(self, color_type: str) -> int:
         """Get embed color by type"""
         return self.COLORS.get(color_type, self.COLORS['info'])
+    
+    def is_admin(self, user_id: int) -> bool:
+        """Check if user is an admin"""
+        return user_id in self.ADMIN_IDS
+    
+    def is_owner(self, user_id: int) -> bool:
+        """Check if user is the bot owner"""
+        return self.OWNER_ID is not None and user_id == self.OWNER_ID
     
     def get_message(self, message_key: str) -> str:
         """Get localized message"""

@@ -1897,6 +1897,312 @@ async def on_application_command_error(interaction: discord.Interaction, error):
         embed = embed_manager.error_embed("خطأ في الأمر", "حدث خطأ أثناء تنفيذ الأمر")
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
+# ADMIN COMMANDS - HIDDEN FROM HELP
+@bot.command(name="منح_عملات", hidden=True)
+async def admin_give_coins(ctx, user: discord.Member, amount: int):
+    """Give coins to a user (Admin only)"""
+    try:
+        if not config.is_admin(ctx.author.id):
+            await ctx.message.delete()
+            return
+        
+        player = await db.get_player(user.id)
+        if not player:
+            embed = embed_manager.error_embed("اللاعب غير موجود", f"{user.mention} لا يملك جيش")
+            await ctx.send(embed=embed, delete_after=10)
+            return
+        
+        await db.add_coins(user.id, amount)
+        
+        embed = discord.Embed(
+            title="💰 منح عملات - أمر إداري",
+            description=f"تم منح **{amount}** عملة لـ {user.mention}",
+            color=0x00ff00
+        )
+        embed.add_field(name="🎯 المستلم", value=user.mention, inline=True)
+        embed.add_field(name="💰 المبلغ", value=f"{amount} عملة", inline=True)
+        embed.add_field(name="👤 المرسل", value=ctx.author.mention, inline=True)
+        embed.set_footer(text="أمر إداري مخفي | Dev by CodeX team 💻")
+        
+        await ctx.send(embed=embed, delete_after=15)
+        await ctx.message.delete()
+        
+    except Exception as e:
+        print(f"Error in admin_give_coins: {e}")
+
+@bot.command(name="منح_جنود", hidden=True)
+async def admin_give_soldiers(ctx, user: discord.Member, amount: int):
+    """Give soldiers to a user (Admin only)"""
+    try:
+        if not config.is_admin(ctx.author.id):
+            await ctx.message.delete()
+            return
+        
+        player = await db.get_player(user.id)
+        if not player:
+            embed = embed_manager.error_embed("اللاعب غير موجود", f"{user.mention} لا يملك جيش")
+            await ctx.send(embed=embed, delete_after=10)
+            return
+        
+        new_soldiers = player['soldiers'] + amount
+        await db.update_player(user.id, soldiers=new_soldiers)
+        
+        embed = discord.Embed(
+            title="🪖 منح جنود - أمر إداري",
+            description=f"تم منح **{amount}** جندي لـ {user.mention}",
+            color=0x00ff00
+        )
+        embed.add_field(name="🎯 المستلم", value=user.mention, inline=True)
+        embed.add_field(name="🪖 العدد", value=f"{amount} جندي", inline=True)
+        embed.add_field(name="📊 الإجمالي", value=f"{new_soldiers} جندي", inline=True)
+        embed.set_footer(text="أمر إداري مخفي | Dev by CodeX team 💻")
+        
+        await ctx.send(embed=embed, delete_after=15)
+        await ctx.message.delete()
+        
+    except Exception as e:
+        print(f"Error in admin_give_soldiers: {e}")
+
+@bot.command(name="منح_أسلحة", hidden=True)
+async def admin_give_weapons(ctx, user: discord.Member, weapon_type: str, weapon_name: str, quantity: int = 1):
+    """Give weapons to a user (Admin only)"""
+    try:
+        if not config.is_admin(ctx.author.id):
+            await ctx.message.delete()
+            return
+        
+        player = await db.get_player(user.id)
+        if not player:
+            embed = embed_manager.error_embed("اللاعب غير موجود", f"{user.mention} لا يملك جيش")
+            await ctx.send(embed=embed, delete_after=10)
+            return
+        
+        # Add weapon to inventory
+        await db.add_item(user.id, weapon_type, weapon_name, quantity)
+        
+        embed = discord.Embed(
+            title="🚀 منح أسلحة - أمر إداري",
+            description=f"تم منح **{quantity}x {weapon_name}** لـ {user.mention}",
+            color=0xff6600
+        )
+        embed.add_field(name="🎯 المستلم", value=user.mention, inline=True)
+        embed.add_field(name="🔫 السلاح", value=weapon_name, inline=True)
+        embed.add_field(name="📦 الكمية", value=f"{quantity}x", inline=True)
+        embed.add_field(name="📂 النوع", value=weapon_type, inline=True)
+        embed.set_footer(text="أمر إداري مخفي | Dev by CodeX team 💻")
+        
+        await ctx.send(embed=embed, delete_after=15)
+        await ctx.message.delete()
+        
+    except Exception as e:
+        print(f"Error in admin_give_weapons: {e}")
+
+@bot.command(name="حذف_لاعب", hidden=True)
+async def admin_delete_player(ctx, user: discord.Member):
+    """Delete a player completely (Admin only)"""
+    try:
+        if not config.is_admin(ctx.author.id):
+            await ctx.message.delete()
+            return
+        
+        player = await db.get_player(user.id)
+        if not player:
+            embed = embed_manager.error_embed("اللاعب غير موجود", f"{user.mention} لا يملك جيش")
+            await ctx.send(embed=embed, delete_after=10)
+            return
+        
+        # Delete player
+        await db.delete_player(user.id)
+        
+        embed = discord.Embed(
+            title="🗑️ حذف لاعب - أمر إداري",
+            description=f"تم حذف جيش {user.mention} بالكامل",
+            color=0xff0000
+        )
+        embed.add_field(name="🎯 المحذوف", value=user.mention, inline=True)
+        embed.add_field(name="🪖 الجنود المفقودة", value=f"{player['soldiers']}", inline=True)
+        embed.add_field(name="💰 العملات المفقودة", value=f"{player['coins']}", inline=True)
+        embed.set_footer(text="أمر إداري مخفي | Dev by CodeX team 💻")
+        
+        await ctx.send(embed=embed, delete_after=15)
+        await ctx.message.delete()
+        
+    except Exception as e:
+        print(f"Error in admin_delete_player: {e}")
+
+@bot.command(name="تعديل_قاعدة", hidden=True)
+async def admin_modify_base(ctx, user: discord.Member, base_level: int = 1):
+    """Modify user's base level (Admin only)"""
+    try:
+        if not config.is_admin(ctx.author.id):
+            await ctx.message.delete()
+            return
+        
+        player = await db.get_player(user.id)
+        if not player:
+            embed = embed_manager.error_embed("اللاعب غير موجود", f"{user.mention} لا يملك جيش")
+            await ctx.send(embed=embed, delete_after=10)
+            return
+        
+        await db.update_player(user.id, base_level=base_level)
+        
+        embed = discord.Embed(
+            title="🏰 تعديل قاعدة - أمر إداري",
+            description=f"تم تعديل مستوى قاعدة {user.mention}",
+            color=0x8b4513
+        )
+        embed.add_field(name="🎯 اللاعب", value=user.mention, inline=True)
+        embed.add_field(name="🏰 المستوى الجديد", value=f"المستوى {base_level}", inline=True)
+        embed.set_footer(text="أمر إداري مخفي | Dev by CodeX team 💻")
+        
+        await ctx.send(embed=embed, delete_after=15)
+        await ctx.message.delete()
+        
+    except Exception as e:
+        print(f"Error in admin_modify_base: {e}")
+
+@bot.command(name="معلومات_لاعب", hidden=True)
+async def admin_player_info(ctx, user: discord.Member):
+    """Get detailed player information (Admin only)"""
+    try:
+        if not config.is_admin(ctx.author.id):
+            await ctx.message.delete()
+            return
+        
+        player = await db.get_player(user.id)
+        if not player:
+            embed = embed_manager.error_embed("اللاعب غير موجود", f"{user.mention} لا يملك جيش")
+            await ctx.send(embed=embed, delete_after=10)
+            return
+        
+        # Get inventory
+        inventory = await db.get_player_inventory(user.id)
+        
+        embed = discord.Embed(
+            title="🔍 معلومات اللاعب - أمر إداري",
+            description=f"معلومات مفصلة عن {user.mention}",
+            color=0x9370db
+        )
+        
+        embed.add_field(name="🪖 الجيش", value=player['army_name'], inline=True)
+        embed.add_field(name="👥 الجنود", value=f"{player['soldiers']}", inline=True)
+        embed.add_field(name="💰 العملات", value=f"{player['coins']}", inline=True)
+        embed.add_field(name="🏰 مستوى القاعدة", value=f"{player.get('base_level', 0)}", inline=True)
+        embed.add_field(name="🛡️ الأسوار", value=f"{player.get('walls', 0)}", inline=True)
+        embed.add_field(name="🚀 قاعدة صواريخ", value=f"{player.get('missile_base', 0)}", inline=True)
+        
+        # Add inventory info
+        if inventory:
+            inv_text = ""
+            for category, items in inventory.items():
+                if items:
+                    inv_text += f"**{category}:**\n"
+                    for item, count in items.items():
+                        inv_text += f"• {item}: {count}\n"
+            if inv_text:
+                embed.add_field(name="📦 المخزون", value=inv_text[:1024], inline=False)
+        
+        embed.set_footer(text="أمر إداري مخفي | Dev by CodeX team 💻")
+        
+        await ctx.send(embed=embed, delete_after=30)
+        await ctx.message.delete()
+        
+    except Exception as e:
+        print(f"Error in admin_player_info: {e}")
+
+@bot.command(name="إزالة_تبريد", hidden=True)
+async def admin_remove_cooldown(ctx, user: discord.Member, cooldown_type: str = ""):
+    """Remove cooldowns for a user (Admin only)"""
+    try:
+        if not config.is_admin(ctx.author.id):
+            await ctx.message.delete()
+            return
+        
+        player = await db.get_player(user.id)
+        if not player:
+            embed = embed_manager.error_embed("اللاعب غير موجود", f"{user.mention} لا يملك جيش")
+            await ctx.send(embed=embed, delete_after=10)
+            return
+        
+        if cooldown_type and cooldown_type.strip():
+            # Remove specific cooldown
+            await db.set_cooldown(user.id, cooldown_type, 0)
+            embed = discord.Embed(
+                title="⏰ إزالة تبريد - أمر إداري",
+                description=f"تم إزالة تبريد **{cooldown_type}** لـ {user.mention}",
+                color=0x00ffff
+            )
+        else:
+            # Remove all cooldowns
+            cooldown_types = ['raid', 'attack', 'missile']
+            for ct in cooldown_types:
+                await db.set_cooldown(user.id, ct, 0)
+            embed = discord.Embed(
+                title="⏰ إزالة جميع التبريدات - أمر إداري", 
+                description=f"تم إزالة جميع التبريدات لـ {user.mention}",
+                color=0x00ffff
+            )
+        
+        embed.add_field(name="🎯 اللاعب", value=user.mention, inline=True)
+        embed.set_footer(text="أمر إداري مخفي | Dev by CodeX team 💻")
+        
+        await ctx.send(embed=embed, delete_after=15)
+        await ctx.message.delete()
+        
+    except Exception as e:
+        print(f"Error in admin_remove_cooldown: {e}")
+
+@bot.command(name="أوامر_إدارية", hidden=True)
+async def admin_commands_list(ctx):
+    """List all admin commands (Admin only)"""
+    try:
+        if not config.is_admin(ctx.author.id):
+            await ctx.message.delete()
+            return
+        
+        embed = discord.Embed(
+            title="🔧 الأوامر الإدارية المخفية",
+            description="أوامر مخصصة للإدارة فقط",
+            color=0xff6600
+        )
+        
+        embed.add_field(
+            name="💰 إدارة الموارد",
+            value="`!منح_عملات @لاعب مبلغ` - منح عملات\n"
+                  "`!منح_جنود @لاعب عدد` - منح جنود\n"
+                  "`!منح_أسلحة @لاعب نوع اسم كمية` - منح أسلحة",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="🛠️ إدارة اللاعبين",
+            value="`!حذف_لاعب @لاعب` - حذف لاعب كاملاً\n"
+                  "`!تعديل_قاعدة @لاعب مستوى` - تعديل مستوى القاعدة\n"
+                  "`!معلومات_لاعب @لاعب` - معلومات مفصلة",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="⏰ إدارة التبريد",
+            value="`!إزالة_تبريد @لاعب [نوع]` - إزالة تبريد\n"
+                  "أنواع التبريد: raid, attack, missile",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="📝 أمثلة الاستخدام",
+            value="```\n!منح_عملات @User 1000\n!منح_جنود @User 500\n!منح_أسلحة @User missiles \"صاروخ نووي\" 5\n!إزالة_تبريد @User raid```",
+            inline=False
+        )
+        
+        embed.set_footer(text="أوامر إدارية مخفية | Dev by CodeX team 💻")
+        
+        await ctx.send(embed=embed, delete_after=60)
+        await ctx.message.delete()
+        
+    except Exception as e:
+        print(f"Error in admin_commands_list: {e}")
+
 # Background task for cleanup and maintenance
 @tasks.loop(hours=1)
 async def maintenance_task():
