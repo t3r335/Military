@@ -134,6 +134,7 @@ Changelog:
 - June 23, 2025: Implemented new help command (!مساعدة) with forward/back navigation buttons
 - June 23, 2025: Created 6-page help system with detailed command explanations and usage guides
 - June 23, 2025: Added /help slash command alongside existing !مساعدة prefix command
+- June 23, 2025: Removed /help slash command - keeping only /setchannel slash command and all others as prefix
 ```
 
 ## User Preferences
