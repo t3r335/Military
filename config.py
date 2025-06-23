@@ -84,6 +84,27 @@ class Config:
             (0, "مجند 👤")
         ]
         
+        # Level system configuration
+        self.MAX_LEVEL = 100
+        self.XP_PER_LEVEL = 1000  # XP needed per level
+        
+        # Level benefits configuration
+        self.LEVEL_BENEFITS = {
+            5: {"discount": 0.05, "unlock": "جندي متقدم", "bonus": "خصم 5% على الأسلحة"},
+            10: {"discount": 0.10, "unlock": "ضابط صف", "bonus": "خصم 10% + مكافآت غارات إضافية"},
+            15: {"discount": 0.15, "unlock": "ملازم ثاني", "bonus": "خصم 15% + قوة إضافية في المعارك"},
+            20: {"discount": 0.20, "unlock": "ملازم أول", "bonus": "خصم 20% + تقليل أوقات التبريد"},
+            25: {"discount": 0.25, "unlock": "نقيب", "bonus": "خصم 25% + فتح الصواريخ المتقدمة"},
+            30: {"discount": 0.30, "unlock": "رائد", "bonus": "خصم 30% + قوات جوية متطورة"},
+            40: {"discount": 0.35, "unlock": "مقدم", "bonus": "خصم 35% + قوات بحرية"},
+            50: {"discount": 0.40, "unlock": "عقيد", "bonus": "خصم 40% + مصانع الأسلحة"},
+            60: {"discount": 0.45, "unlock": "عميد", "bonus": "خصم 45% + القواعد العسكرية"},
+            70: {"discount": 0.50, "unlock": "لواء", "bonus": "خصم 50% + تجارة الأسلحة"},
+            80: {"discount": 0.55, "unlock": "فريق", "bonus": "خصم 55% + العمليات النووية"},
+            90: {"discount": 0.60, "unlock": "جنرال", "bonus": "خصم 60% + غزو الدول"},
+            100: {"discount": 0.70, "unlock": "مارشال الجيوش", "bonus": "خصم 70% + جميع المميزات"}
+        }
+        
         # Monster types for raids
         self.MONSTERS = [
             {
@@ -154,6 +175,36 @@ class Config:
             'system_error': "حدث خطأ في النظام"
         }
     
+    def calculate_level(self, xp: int) -> int:
+        """Calculate player level based on XP"""
+        level = min(xp // self.XP_PER_LEVEL + 1, self.MAX_LEVEL)
+        return level
+    
+    def get_xp_for_next_level(self, current_xp: int) -> int:
+        """Get XP needed for next level"""
+        current_level = self.calculate_level(current_xp)
+        if current_level >= self.MAX_LEVEL:
+            return 0
+        next_level_xp = current_level * self.XP_PER_LEVEL
+        return next_level_xp - current_xp
+    
+    def get_level_benefits(self, level: int) -> dict:
+        """Get benefits for a specific level"""
+        benefits = {"discount": 0.0, "unlock": "", "bonus": ""}
+        
+        for level_threshold in sorted(self.LEVEL_BENEFITS.keys()):
+            if level >= level_threshold:
+                benefits.update(self.LEVEL_BENEFITS[level_threshold])
+        
+        return benefits
+    
+    def apply_level_discount(self, price: int, level: int) -> int:
+        """Apply level discount to price"""
+        benefits = self.get_level_benefits(level)
+        discount = benefits.get("discount", 0.0)
+        discounted_price = int(price * (1 - discount))
+        return max(discounted_price, 1)  # Minimum price of 1
+
     def get_rank(self, soldiers: int) -> str:
         """Get military rank based on soldier count"""
         for threshold, rank in self.RANKS:

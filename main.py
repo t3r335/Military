@@ -79,12 +79,18 @@ async def raid(interaction: discord.Interaction, عدد_الغارات: int = 1)
         player = await db.get_player(user_id)
         
         if not player:
-            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر /البدء لإنشاء جيش")
+            embed = embed_manager.error_embed(
+                "❌ لا يوجد جيش!",
+                "أهلاً بك قائد! 🎖️\n\n**لبدء مغامرتك العسكرية:**\n• استخدم الأمر `/البدء` لإنشاء جيشك\n• اختر اسماً قوياً لجيشك\n• ابدأ رحلتك نحو المجد العسكري!\n\n**Dev by CodeX team 💻**"
+            )
             await interaction.response.send_message(embed=embed, ephemeral=True)
             return
         
         if player['soldiers'] <= 0:
-            embed = embed_manager.error_embed("لا يوجد لديك جنود!", "جيشك محطم، ابدأ من جديد")
+            embed = embed_manager.error_embed(
+                "💀 جيش محطم!",
+                "للأسف، جيشك قد دُمر في المعارك! 💔\n\n**لإعادة بناء قوتك:**\n• استخدم الأمر `/البدء` لتكوين جيش جديد\n• ابدأ من جديد بـ 100 جندي\n• عُد أقوى من السابق!\n\n**Dev by CodeX team 💻**"
+            )
             await interaction.response.send_message(embed=embed, ephemeral=True)
             return
         
@@ -128,10 +134,25 @@ async def raid(interaction: discord.Interaction, عدد_الغارات: int = 1)
         # Update cooldown
         await game_logic.set_raid_cooldown(user_id)
         
+        # Add XP based on successful raids
+        xp_earned = len([r for r in raid_results if r['battle_won']]) * 50
+        if xp_earned > 0:
+            await db.add_xp(user_id, xp_earned)
+        
         # Create result embed
         embed = embed_manager.raid_result_embed(
             raid_results, total_coins_earned, total_soldiers_lost, player['soldiers']
         )
+        
+        # Add level info if XP was earned
+        if xp_earned > 0:
+            current_level = await db.get_player_level(user_id)
+            embed.add_field(
+                name="📈 تطوير القائد", 
+                value=f"**XP مكتسب:** {xp_earned}\n**المستوى الحالي:** {current_level}",
+                inline=False
+            )
+        
         await interaction.followup.send(embed=embed)
         
     except Exception as e:
@@ -356,12 +377,18 @@ async def raid_prefix(ctx, raids: int = 1):
         player = await db.get_player(user_id)
         
         if not player:
-            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر !جيش لإنشاء جيش")
+            embed = embed_manager.error_embed(
+                "❌ لا يوجد جيش!",
+                "أهلاً بك قائد! 🎖️\n\n**لبدء مغامرتك العسكرية:**\n• استخدم الأمر `!جيش اسم_جيشك` لإنشاء جيشك\n• اختر اسماً قوياً لجيشك\n• ابدأ رحلتك نحو المجد العسكري!\n\n**Dev by CodeX team 💻**"
+            )
             await ctx.send(embed=embed)
             return
         
         if player['soldiers'] <= 0:
-            embed = embed_manager.error_embed("لا يوجد لديك جنود!", "جيشك محطم، ابدأ من جديد")
+            embed = embed_manager.error_embed(
+                "💀 جيش محطم!",
+                "للأسف، جيشك قد دُمر في المعارك! 💔\n\n**لإعادة بناء قوتك:**\n• استخدم الأمر `!جيش اسم_جيش_جديد` لتكوين جيش جديد\n• ابدأ من جديد بـ 100 جندي\n• عُد أقوى من السابق!\n\n**Dev by CodeX team 💻**"
+            )
             await ctx.send(embed=embed)
             return
         
@@ -1932,7 +1959,7 @@ class GameGuideView(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=self)
 
 @bot.command(name="شرح")
-async def bot_explanation(ctx):
+async def help(ctx):
     """Detailed bot explanation with interactive navigation"""
     try:
         view = GameGuideView()

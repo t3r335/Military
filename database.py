@@ -29,7 +29,8 @@ class Database:
                     total_raids INTEGER DEFAULT 0,
                     total_attacks INTEGER DEFAULT 0,
                     battles_won INTEGER DEFAULT 0,
-                    battles_lost INTEGER DEFAULT 0
+                    battles_lost INTEGER DEFAULT 0,
+                    xp INTEGER DEFAULT 0
                 )
             ''')
             
@@ -71,6 +72,13 @@ class Database:
             ''')
             
             await db.commit()
+            
+            # Add XP column if it doesn't exist (for existing databases)
+            try:
+                await db.execute('ALTER TABLE players ADD COLUMN xp INTEGER DEFAULT 0')
+                await db.commit()
+            except:
+                pass  # Column already exists
     
     async def create_player(self, user_id: int, username: str, army_name: str) -> bool:
         """Create a new player"""
@@ -319,3 +327,30 @@ class Database:
         except Exception as e:
             print(f"Error deleting player: {e}")
             return False
+    
+    async def add_xp(self, user_id: int, amount: int) -> bool:
+        """Add XP to player"""
+        try:
+            async with aiosqlite.connect(self.db_path) as db:
+                await db.execute(
+                    'UPDATE players SET xp = xp + ? WHERE user_id = ?',
+                    (amount, user_id)
+                )
+                await db.commit()
+                return True
+        except Exception as e:
+            print(f"Error adding XP: {e}")
+            return False
+    
+    async def get_player_level(self, user_id: int) -> int:
+        """Get player's current level"""
+        try:
+            player = await self.get_player(user_id)
+            if not player:
+                return 1
+            from config import Config
+            config = Config()
+            return config.calculate_level(player.get('xp', 0))
+        except Exception as e:
+            print(f"Error getting player level: {e}")
+            return 1

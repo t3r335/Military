@@ -34,11 +34,25 @@ class Shop:
     
     async def create_shop_menu(self, player: Dict[str, Any]) -> Tuple[discord.Embed, discord.ui.View]:
         """Create shop menu with categories"""
+        # Get player level and benefits
+        from config import Config
+        config = Config()
+        level = config.calculate_level(player.get('xp', 0))
+        benefits = config.get_level_benefits(level)
+        
         embed = discord.Embed(
             title="🏪 المتجر العسكري",
-            description=f"**عملاتك:** {player['coins']} 💰\n**جنودك:** {player['soldiers']} ⚔️",
+            description=f"**عملاتك:** {player['coins']} 💰\n**جنودك:** {player['soldiers']} ⚔️\n**مستواك:** {level} 🎖️",
             color=0x00ff00
         )
+        
+        # Show level discount if available
+        if benefits['discount'] > 0:
+            embed.add_field(
+                name="🎉 مميزات المستوى",
+                value=f"**خصم {int(benefits['discount']*100)}%** على جميع المشتريات!\n{benefits['bonus']}",
+                inline=False
+            )
         
         embed.add_field(
             name="🪖 الجنود",
@@ -89,6 +103,12 @@ class Shop:
             price = item_data['price']
             description = item_data['description']
             
+            # Apply level discount for display
+            from config import Config
+            config = Config()
+            level = config.calculate_level(player.get('xp', 0))
+            discounted_price = config.apply_level_discount(price, level)
+            
             # Add quantity or special info
             if 'quantity' in item_data:
                 description += f" (الكمية: {item_data['quantity']})"
@@ -98,11 +118,16 @@ class Shop:
                 description += f" (المستوى: {item_data['level']})"
             
             # Check if player can afford
-            affordable = "✅" if player['coins'] >= price else "❌"
+            affordable = "✅" if player['coins'] >= discounted_price else "❌"
+            
+            # Show original and discounted price
+            price_text = f"**السعر:** {discounted_price} 💰"
+            if discounted_price < price:
+                price_text += f" ~~{price}~~"
             
             embed.add_field(
                 name=f"{affordable} {item_name}",
-                value=f"{description}\n**السعر:** {price} 💰",
+                value=f"{description}\n{price_text}",
                 inline=False
             )
         
@@ -121,7 +146,16 @@ class Shop:
                 return {'success': False, 'message': 'العنصر غير موجود!'}
             
             item_data = items[item_name]
-            total_price = item_data['price'] * quantity
+            base_price = item_data['price'] * quantity
+            
+            # Apply level discount
+            from config import Config
+            config = Config()
+            level = config.calculate_level(player.get('xp', 0))
+            total_price = config.apply_level_discount(base_price, level)
+            
+            # Calculate savings for display
+            savings = base_price - total_price
             
             # Check if player has enough coins
             if player['coins'] < total_price:
@@ -137,7 +171,8 @@ class Shop:
                 soldiers_to_add = item_data['quantity'] * quantity
                 await self.db.update_player(user_id, soldiers=player['soldiers'] + soldiers_to_add)
                 success = True
-                message = f"تم شراء {soldiers_to_add} جندي بنجاح!"
+                savings_msg = f" (وفرت {savings} عملة!)" if savings > 0 else ""
+                message = f"تم شراء {soldiers_to_add} جندي بنجاح!{savings_msg}"
                 
             elif category == 'base':
                 if item_name == 'قاعدة عسكرية':
@@ -145,14 +180,16 @@ class Shop:
                         return {'success': False, 'message': 'لديك قاعدة بالفعل! استخدم ترقية القاعدة'}
                     await self.db.update_player(user_id, base_level=1)
                     success = True
-                    message = "تم بناء القاعدة العسكرية!"
+                    savings_msg = f" (وفرت {savings} عملة!)" if savings > 0 else ""
+                    message = f"تم بناء القاعدة العسكرية!{savings_msg}"
                 elif item_name == 'ترقية القاعدة':
                     if player.get('base_level', 0) == 0:
                         return {'success': False, 'message': 'يجب بناء قاعدة أولاً!'}
                     new_level = player['base_level'] + 1
                     await self.db.update_player(user_id, base_level=new_level)
                     success = True
-                    message = f"تم ترقية القاعدة إلى المستوى {new_level}!"
+                    savings_msg = f" (وفرت {savings} عملة!)" if savings > 0 else ""
+                    message = f"تم ترقية القاعدة إلى المستوى {new_level}!{savings_msg}"
                     
             elif category == 'defense':
                 if item_name == 'سور حماية':

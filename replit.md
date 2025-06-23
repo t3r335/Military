@@ -123,6 +123,12 @@ Changelog:
 - June 23, 2025: Added comprehensive admin command system with hidden commands for game masters
 - June 23, 2025: Created admin_config.py for easy admin user management
 - June 23, 2025: Implemented secure admin commands for resource management, player control, and cooldown removal
+- June 23, 2025: Implemented comprehensive level system (1-100) with XP rewards
+- June 23, 2025: Added level-based discounts on all shop purchases (5%-70% discount)
+- June 23, 2025: Enhanced error messages for players without armies with helpful guidance
+- June 23, 2025: Added XP rewards for raids (50 XP per successful raid) and combat activities
+- June 23, 2025: Updated shop system to show level discounts and savings
+- June 23, 2025: Integrated player level display in status and shop interfaces
 ```
 
 ## User Preferences
