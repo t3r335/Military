@@ -135,6 +135,8 @@ Changelog:
 - June 23, 2025: Created 6-page help system with detailed command explanations and usage guides
 - June 23, 2025: Added /help slash command alongside existing !مساعدة prefix command
 - June 23, 2025: Removed /help slash command - keeping only /setchannel slash command and all others as prefix
+- June 23, 2025: Added channel authorization system - all commands require /setchannel to be used first
+- June 23, 2025: Implemented command blocking for unauthorized channels with informative error messages
 ```
 
 ## User Preferences

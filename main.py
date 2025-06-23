@@ -27,6 +27,9 @@ combat = Combat(db)
 embed_manager = EmbedManager()
 config = Config()
 
+# Authorized channels storage
+authorized_channels = set()
+
 @bot.event
 async def on_ready():
     print(f'{bot.user} قد تم تشغيله بنجاح!')
@@ -42,7 +45,19 @@ async def on_ready():
     if not maintenance_task.is_running():
         maintenance_task.start()
 
-# Slash commands - setchannel and help only
+# Channel authorization check
+async def is_authorized_channel(ctx_or_interaction):
+    """Check if channel is authorized"""
+    if hasattr(ctx_or_interaction, 'channel'):
+        # This is a context (prefix command)
+        channel_id = ctx_or_interaction.channel.id
+    else:
+        # This is an interaction (slash command)
+        channel_id = ctx_or_interaction.channel.id
+    
+    return channel_id in authorized_channels
+
+# Slash commands - setchannel only
 @bot.tree.command(name="setchannel", description="Set bot channel")
 async def setchannel(interaction: discord.Interaction, channel: discord.TextChannel = None):
     try:
@@ -53,12 +68,12 @@ async def setchannel(interaction: discord.Interaction, channel: discord.TextChan
         
         target_channel = channel or interaction.channel
         
-        # Here you would save the channel to database or config
-        # For now, we'll just confirm the setting
+        # Add channel to authorized channels
+        authorized_channels.add(target_channel.id)
         
         embed = embed_manager.success_embed(
             "تم تعيين القناة بنجاح! 🎖️",
-            f"تم تعيين {target_channel.mention} كقناة البوت\n\n**Dev by CodeX team 💻**"
+            f"تم تعيين {target_channel.mention} كقناة البوت\n\nالآن يمكن استخدام جميع الأوامر في هذه القناة\n\n**Dev by CodeX team 💻**"
         )
         await interaction.response.send_message(embed=embed)
         
@@ -69,8 +84,22 @@ async def setchannel(interaction: discord.Interaction, channel: discord.TextChan
 
 # Removed /help slash command - now only prefix !مساعدة available
 
+# Command authorization decorator
+def require_authorized_channel():
+    async def predicate(ctx):
+        if not await is_authorized_channel(ctx):
+            embed = embed_manager.error_embed(
+                "⚠️ قناة غير مخولة", 
+                "يجب على الإدارة استخدام `/setchannel` أولاً لتفعيل البوت في هذه القناة\n\n**Dev by CodeX team 💻**"
+            )
+            await ctx.send(embed=embed)
+            return False
+        return True
+    return commands.check(predicate)
+
 # Start army command (converted to prefix)
 @bot.command(name="جيش", aliases=["البدء"])
+@require_authorized_channel()
 async def start_army(ctx, *, اسم_الجيش: str):
     try:
         user_id = ctx.author.id
@@ -105,6 +134,7 @@ bot.remove_command('help')
 
 # Help command with forward/back navigation
 @bot.command(name="مساعدة", aliases=["help"])
+@require_authorized_channel()
 async def help_command(ctx):
     """Help command with forward/back navigation"""
     try:
@@ -330,6 +360,7 @@ class HelpNavigationView(discord.ui.View):
 # PREFIX COMMANDS - All main commands are now prefix-based
 
 @bot.command(name="غارة")
+@require_authorized_channel()
 async def raid_prefix(ctx, raids: int = 1):
     """Raid command with prefix"""
     try:
@@ -397,6 +428,7 @@ async def raid_prefix(ctx, raids: int = 1):
         await ctx.send(embed=embed)
 
 @bot.command(name="متجر")
+@require_authorized_channel()
 async def shop_prefix(ctx):
     """Shop command with prefix"""
     try:
@@ -418,6 +450,7 @@ async def shop_prefix(ctx):
         await ctx.send(embed=embed)
 
 @bot.command(name="حالة")
+@require_authorized_channel()
 async def status_prefix(ctx):
     """Status command with prefix"""
     try:
@@ -439,6 +472,7 @@ async def status_prefix(ctx):
         await ctx.send(embed=embed)
 
 @bot.command(name="هجوم")
+@require_authorized_channel()
 async def attack_prefix(ctx, target: discord.Member):
     """Attack command with prefix"""
     try:
@@ -508,6 +542,7 @@ async def attack_prefix(ctx, target: discord.Member):
 
 # WAR GAMES
 @bot.command(name="مبارزة")
+@require_authorized_channel()
 async def duel_game(ctx, choice=None):
     """Military duel game"""
     try:
@@ -581,6 +616,7 @@ async def duel_game(ctx, choice=None):
         print(f"Error in duel_game: {e}")
 
 @bot.command(name="استطلاع")
+@require_authorized_channel()
 async def recon_mission(ctx):
     """Military reconnaissance mission"""
     try:
@@ -630,6 +666,7 @@ async def recon_mission(ctx):
         print(f"Error in recon_mission: {e}")
 
 @bot.command(name="قنص")
+@require_authorized_channel()
 async def sniper_mission(ctx):
     """Sniper training mission"""
     try:
@@ -678,6 +715,7 @@ async def sniper_mission(ctx):
         print(f"Error in sniper_mission: {e}")
 
 @bot.command(name="تفكيك")
+@require_authorized_channel()
 async def bomb_defuse(ctx, wire_color=None):
     """Bomb defusing training game"""
     try:
@@ -751,6 +789,7 @@ async def bomb_defuse(ctx, wire_color=None):
         print(f"Error in bomb_defuse: {e}")
 
 @bot.command(name="اقتحام")
+@require_authorized_channel()
 async def base_assault(ctx):
     """Military base assault mission"""
     try:
@@ -880,6 +919,7 @@ async def commands_list(ctx):
 
 # ADVANCED MILITARY OPERATIONS
 @bot.command(name="تخصيب")
+@require_authorized_channel()
 async def uranium_enrichment(ctx):
     """Uranium enrichment for nuclear program"""
     try:
@@ -932,6 +972,7 @@ async def uranium_enrichment(ctx):
         print(f"Error in uranium_enrichment: {e}")
 
 @bot.command(name="نووية")
+@require_authorized_channel()
 async def nuclear_bomb(ctx):
     """Create nuclear weapons"""
     try:
@@ -988,6 +1029,7 @@ async def nuclear_bomb(ctx):
         print(f"Error in nuclear_bomb: {e}")
 
 @bot.command(name="غزو")
+@require_authorized_channel()
 async def invade_country(ctx, *, country_name=None):
     """Invade countries"""
     try:
@@ -1083,6 +1125,7 @@ async def invade_country(ctx, *, country_name=None):
         print(f"Error in invade_country: {e}")
 
 @bot.command(name="طيران")
+@require_authorized_channel()
 async def air_force(ctx, action=None):
     """Manage air force"""
     try:
@@ -1196,6 +1239,7 @@ async def air_force(ctx, action=None):
         print(f"Error in air_force: {e}")
 
 @bot.command(name="بحرية")
+@require_authorized_channel()
 async def navy(ctx, action=None):
     """Manage naval forces"""
     try:
@@ -1318,6 +1362,7 @@ async def navy(ctx, action=None):
         print(f"Error in navy: {e}")
 
 @bot.command(name="مصنع")
+@require_authorized_channel()
 async def weapons_factory(ctx, weapon_type=None):
     """Advanced weapons manufacturing"""
     try:
@@ -1404,6 +1449,7 @@ async def weapons_factory(ctx, weapon_type=None):
         print(f"Error in weapons_factory: {e}")
 
 @bot.command(name="قاعدة")
+@require_authorized_channel()
 async def military_base(ctx, action=None):
     """Advanced military base management"""
     try:
@@ -1530,6 +1576,7 @@ async def military_base(ctx, action=None):
         print(f"Error in military_base: {e}")
 
 @bot.command(name="تجارة")
+@require_authorized_channel()
 async def arms_trade(ctx, action=None):
     """Arms trading system"""
     try:
@@ -1919,6 +1966,7 @@ class GameGuideView(discord.ui.View):
         await interaction.response.edit_message(embed=embed, view=self)
 
 @bot.command(name="شرح")
+@require_authorized_channel()
 async def help(ctx):
     """Detailed bot explanation with interactive navigation"""
     try:
@@ -1930,6 +1978,7 @@ async def help(ctx):
         print(f"Error in bot_explanation: {e}")
 
 @bot.command(name="أسلحة", aliases=["اسلحة", "أسلحه", "اسلحه"])
+@require_authorized_channel()
 async def weapons_list(ctx):
     """Show all available weapons and equipment"""
     try:
@@ -1994,6 +2043,7 @@ async def weapons_list(ctx):
         print(f"Error in weapons_list: {e}")
 
 @bot.command(name="بداية")
+@require_authorized_channel()
 async def beginner_guide(ctx):
     """Beginner's guide for new players"""
     try:
