@@ -1,9 +1,9 @@
 import discord
 from typing import Dict, List, Tuple, Any
-from database import Database
+from mongodb_database import MongoDatabase
 
 class Shop:
-    def __init__(self, db: Database):
+    def __init__(self, db: MongoDatabase):
         self.db = db
         
         # Shop items configuration

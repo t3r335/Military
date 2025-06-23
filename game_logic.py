@@ -1,10 +1,10 @@
 import random
 import time
 from typing import Dict, Optional, Any
-from database import Database
+from mongodb_database import MongoDatabase
 
 class GameLogic:
-    def __init__(self, db: Database):
+    def __init__(self, db: MongoDatabase):
         self.db = db
         
         # Game balance configuration

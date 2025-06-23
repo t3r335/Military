@@ -3,7 +3,7 @@ from discord.ext import commands, tasks
 import asyncio
 import os
 import random
-from database import Database
+from mongodb_database import MongoDatabase
 from game_logic import GameLogic
 from shop import Shop
 from combat import Combat
@@ -19,8 +19,11 @@ intents.members = True
 
 bot = commands.Bot(command_prefix='!', intents=intents)
 
+# MongoDB connection string
+MONGODB_URL = "mongodb+srv://codex-us2:codex-us2@codex-us2.62zm1.mongodb.net/?retryWrites=true&w=majority&appName=codex-us2"
+
 # Initialize components
-db = Database()
+db = MongoDatabase(MONGODB_URL)
 game_logic = GameLogic(db)
 shop_manager = Shop(db)
 combat = Combat(db)

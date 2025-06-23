@@ -24,12 +24,14 @@ The system uses a service-oriented architecture where each module handles specif
 ## Key Components
 
 ### Database Layer
-- **Technology**: SQLite with aiosqlite for async operations
-- **Tables**: 
+- **Technology**: MongoDB with Motor (async driver) for cloud storage
+- **Connection**: CodeX team MongoDB Atlas cluster
+- **Collections**: 
   - `players`: Core player data (army info, stats, resources)
-  - `player_inventory`: Item storage system
+  - `inventory`: Item storage system with user_id indexing
   - `cooldowns`: Time-based action restrictions
-- **Design**: Normalized schema with foreign key relationships
+  - `battle_records`: Combat history and statistics
+- **Design**: Document-based NoSQL with proper indexing for performance
 
 ### Discord Integration
 - **Framework**: discord.py with slash commands
@@ -66,7 +68,8 @@ The system uses a service-oriented architecture where each module handles specif
 
 ### Core Dependencies
 - **discord.py**: Discord API wrapper for bot functionality
-- **aiosqlite**: Async SQLite database operations
+- **motor**: Async MongoDB driver for database operations
+- **pymongo**: MongoDB driver with connection management
 - **asyncio**: Async/await pattern implementation
 
 ### Python Standard Library
@@ -80,7 +83,7 @@ The system uses a service-oriented architecture where each module handles specif
 ### Current Setup
 - **Platform**: Replit-based deployment
 - **Runtime**: Python 3.11 with Nix package management
-- **Database**: Local SQLite file storage
+- **Database**: MongoDB Atlas cloud database (CodeX team cluster)
 - **Process**: Single-process bot with async event handling
 
 ### Configuration
@@ -89,9 +92,9 @@ The system uses a service-oriented architecture where each module handles specif
 - Automatic dependency installation via pip
 
 ### Scalability Considerations
-- SQLite suitable for moderate player counts
-- Single-server architecture limits horizontal scaling
-- File-based storage requires backup strategies
+- MongoDB Atlas provides automatic scaling and backups
+- Cloud-based storage enables multi-instance deployment
+- Document-based design supports flexible data growth
 
 ## Changelog
 
@@ -139,6 +142,10 @@ Changelog:
 - June 23, 2025: Implemented command blocking for unauthorized channels with informative error messages
 - June 23, 2025: Added /help slash command with interactive navigation (works in all channels)
 - June 23, 2025: Added /جيش slash command for army creation with channel authorization check
+- June 23, 2025: Migrated from SQLite to MongoDB Atlas cloud database
+- June 23, 2025: Implemented MongoDB integration with Motor async driver
+- June 23, 2025: Added database indexing for improved performance
+- June 23, 2025: Enhanced data persistence with cloud-based storage
 ```
 
 ## User Preferences
