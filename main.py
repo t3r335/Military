@@ -58,14 +58,18 @@ async def on_ready():
 # Channel authorization check
 async def is_authorized_channel(ctx_or_interaction):
     """Check if channel is authorized"""
-    if hasattr(ctx_or_interaction, 'channel'):
-        # This is a context (prefix command)
-        channel_id = ctx_or_interaction.channel.id
-    else:
-        # This is an interaction (slash command)
-        channel_id = ctx_or_interaction.channel.id
-    
-    return channel_id in authorized_channels
+    try:
+        if hasattr(ctx_or_interaction, 'channel'):
+            # This is a context (prefix command)
+            channel_id = ctx_or_interaction.channel.id
+        else:
+            # This is an interaction (slash command)
+            channel_id = ctx_or_interaction.channel.id
+        
+        return channel_id in authorized_channels
+    except Exception as e:
+        print(f"Error checking authorized channel: {e}")
+        return False
 
 # Slash commands - setchannel only
 @bot.tree.command(name="setchannel", description="Set bot channel")

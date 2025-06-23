@@ -295,15 +295,6 @@ class Combat:
         
         view = MissileView(self, attacker['user_id'], target_user.id, missiles)
         return embed, view
-    
-    async def back_callback(self, interaction: discord.Interaction):
-        """Handle back button"""
-        embed = discord.Embed(
-            title="❌ تم إلغاء القصف",
-            description="تم إلغاء عملية القصف الصاروخي",
-            color=0x808080
-        )
-        await interaction.response.edit_message(embed=embed, view=None)
 
 class MissileView(discord.ui.View):
     def __init__(self, combat: Combat, attacker_id: int, target_id: int, missiles: List[Dict[str, Any]]):
@@ -337,6 +328,15 @@ class MissileView(discord.ui.View):
         )
         back_button.callback = self.back_callback
         self.add_item(back_button)
+    
+    async def back_callback(self, interaction: discord.Interaction):
+        """Handle back button"""
+        embed = discord.Embed(
+            title="❌ تم إلغاء القصف",
+            description="تم إلغاء عملية القصف الصاروخي",
+            color=0x808080
+        )
+        await interaction.response.edit_message(embed=embed, view=None)
     
     def create_missile_callback(self, missile_name: str):
         async def missile_callback(interaction: discord.Interaction):
