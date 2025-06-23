@@ -42,7 +42,7 @@ async def on_ready():
     if not maintenance_task.is_running():
         maintenance_task.start()
 
-# Channel setting slash command (only remaining slash command)
+# Slash commands - setchannel and help only
 @bot.tree.command(name="setchannel", description="Set bot channel")
 async def setchannel(interaction: discord.Interaction, channel: discord.TextChannel = None):
     try:
@@ -65,6 +65,17 @@ async def setchannel(interaction: discord.Interaction, channel: discord.TextChan
     except Exception as e:
         print(f"Error in setchannel: {e}")
         embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ غير متوقع")
+        await interaction.response.send_message(embed=embed, ephemeral=True)
+
+@bot.tree.command(name="help", description="عرض المساعدة التفاعلية")
+async def help_slash(interaction: discord.Interaction):
+    try:
+        view = HelpNavigationView()
+        embed = view.get_current_embed()
+        await interaction.response.send_message(embed=embed, view=view)
+    except Exception as e:
+        print(f"Error in help_slash: {e}")
+        embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ في عرض المساعدة")
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
 # Start army command (converted to prefix)

@@ -133,6 +133,7 @@ Changelog:
 - June 23, 2025: Converted all main commands to prefix-only system
 - June 23, 2025: Implemented new help command (!مساعدة) with forward/back navigation buttons
 - June 23, 2025: Created 6-page help system with detailed command explanations and usage guides
+- June 23, 2025: Added /help slash command alongside existing !مساعدة prefix command
 ```
 
 ## User Preferences
