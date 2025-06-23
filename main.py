@@ -2604,32 +2604,6 @@ async def admin_quick_access(ctx):
         
     except Exception as e:
         print(f"Error in admin_quick_access: {e}")
-            value="`!حذف_لاعب @لاعب` - حذف لاعب كاملاً\n"
-                  "`!تعديل_قاعدة @لاعب مستوى` - تعديل مستوى القاعدة\n"
-                  "`!معلومات_لاعب @لاعب` - معلومات مفصلة",
-            inline=False
-        )
-        
-        embed.add_field(
-            name="⏰ إدارة التبريد",
-            value="`!إزالة_تبريد @لاعب [نوع]` - إزالة تبريد\n"
-                  "أنواع التبريد: raid, attack, missile",
-            inline=False
-        )
-        
-        embed.add_field(
-            name="📝 أمثلة الاستخدام",
-            value="```\n!منح_عملات @User 1000\n!منح_جنود @User 500\n!منح_أسلحة @User missiles \"صاروخ نووي\" 5\n!إزالة_تبريد @User raid```",
-            inline=False
-        )
-        
-        embed.set_footer(text="أوامر إدارية مخفية | Dev by CodeX team 💻")
-        
-        await ctx.send(embed=embed, delete_after=60)
-        await ctx.message.delete()
-        
-    except Exception as e:
-        print(f"Error in admin_commands_list: {e}")
 
 # Background task for cleanup and maintenance
 @tasks.loop(hours=1)
