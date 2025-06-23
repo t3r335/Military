@@ -35,11 +35,18 @@ async def on_ready():
     print(f'{bot.user} قد تم تشغيله بنجاح!')
     print("Dev by CodeX team 💻")
     await db.initialize()
+    
+    # Debug: Print available commands before sync
+    print(f"Available slash commands: {[cmd.name for cmd in bot.tree.walk_commands()]}")
+    
     try:
         synced = await bot.tree.sync()
-        print(f"تم مزامنة {len(synced)} أمر")
+        print(f"تم مزامنة {len(synced)} أمر slash")
+        for cmd in synced:
+            print(f"✓ /{cmd.name} - {cmd.description}")
     except Exception as e:
         print(f"فشل في مزامنة الأوامر: {e}")
+        traceback.print_exc()
     
     # Start maintenance task after bot is ready
     if not maintenance_task.is_running():
