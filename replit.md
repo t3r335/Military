@@ -116,6 +116,8 @@ Changelog:
 - June 23, 2025: Added arms trading system (!تجارة) with black market operations
 - June 23, 2025: Added comprehensive bot explanation (!شرح) with detailed usage guide
 - June 23, 2025: Implemented weapons catalog (!أسلحة) showing all available equipment
+- June 23, 2025: Created beginner's guide (!بداية) with step-by-step instructions
+- June 23, 2025: Fixed weapons command with Arabic character aliases support
 ```
 
 ## User Preferences
