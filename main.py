@@ -615,7 +615,7 @@ async def missile_attack(ctx, target: discord.Member):
             await ctx.send(embed=embed)
             return
         
-        # Get attacker's missiles
+        # Get attacker's missiles  
         missiles = await db.get_player_missiles(attacker_id)
         if not missiles:
             embed = embed_manager.error_embed(

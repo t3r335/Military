@@ -251,9 +251,8 @@ class Combat:
                                 missiles: List[Dict[str, Any]], target_user: discord.Member) -> Tuple[discord.Embed, discord.ui.View]:
         """Create missile selection menu"""
         embed = discord.Embed(
-            title="🚀 اختر الصاروخ",
-            description=f"**الهدف:** {target_user.display_name}\n**جيش الهدف:** {target['army_name']}",
-            color=0xff4500
+            title="💥 القصف الصاروخي",
+            color=0xff0000
         )
         
         # Add target defenses info
@@ -271,20 +270,40 @@ class Combat:
                 inline=False
             )
         
-        # Add available missiles
+        # Show missile selection interface
+        embed.add_field(
+            name="🚀 اختر الصاروخ",
+            value=f"**الهدف:** {target_user.display_name}\n**جيش الهدف:** {target['army_name']}\n\nاختر نوع الصاروخ من الأزرار أدناه:",
+            inline=False
+        )
+        
+        # Add missile info to embed
+        missile_list = []
         for missile in missiles:
-            missile_name = missile['item_name']
+            missile_name = missile['name']
             quantity = missile['quantity']
             missile_info = self.MISSILE_DATA.get(missile_name, {})
-            
+            damage = missile_info.get('damage', 0)
+            missile_list.append(f"🚀 **{missile_name}**\n   الضرر: {damage}\n   المتوفر: {quantity}")
+        
+        if missile_list:
             embed.add_field(
-                name=f"🚀 {missile_name}",
-                value=f"{missile_info.get('description', '')}\n**الضرر:** {missile_info.get('damage', 0)}\n**المتوفر:** {quantity}",
-                inline=True
+                name="الصواريخ المتاحة:",
+                value="\n\n".join(missile_list),
+                inline=False
             )
         
         view = MissileView(self, attacker['user_id'], target_user.id, missiles)
         return embed, view
+    
+    async def back_callback(self, interaction: discord.Interaction):
+        """Handle back button"""
+        embed = discord.Embed(
+            title="❌ تم إلغاء القصف",
+            description="تم إلغاء عملية القصف الصاروخي",
+            color=0x808080
+        )
+        await interaction.response.edit_message(embed=embed, view=None)
 
 class MissileView(discord.ui.View):
     def __init__(self, combat: Combat, attacker_id: int, target_id: int, missiles: List[Dict[str, Any]]):
@@ -293,16 +312,31 @@ class MissileView(discord.ui.View):
         self.attacker_id = attacker_id
         self.target_id = target_id
         
-        # Create buttons for each missile type
-        for missile in missiles[:4]:  # Max 4 missiles to fit in one row
-            missile_name = missile['item_name']
+        # Create buttons for each missile type with proper layout
+        for i, missile in enumerate(missiles[:4]):  # Max 4 missiles
+            missile_name = missile['name']
+            quantity = missile['quantity']
+            missile_info = self.combat.MISSILE_DATA.get(missile_name, {})
+            
+            # Create button with missile info
             button = discord.ui.Button(
-                label=f"{missile_name} ({missile['quantity']})",
+                label=f"{missile_name} ({quantity})",
                 style=discord.ButtonStyle.danger,
-                custom_id=f"missile_{missile_name}"
+                custom_id=f"missile_{i}",
+                row=i // 2  # 2 buttons per row
             )
             button.callback = self.create_missile_callback(missile_name)
             self.add_item(button)
+        
+        # Add back/cancel button
+        back_button = discord.ui.Button(
+            label="🔄 العودة",
+            style=discord.ButtonStyle.secondary,
+            custom_id="back",
+            row=2
+        )
+        back_button.callback = self.back_callback
+        self.add_item(back_button)
     
     def create_missile_callback(self, missile_name: str):
         async def missile_callback(interaction: discord.Interaction):
