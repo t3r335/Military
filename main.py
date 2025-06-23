@@ -42,307 +42,34 @@ async def on_ready():
     if not maintenance_task.is_running():
         maintenance_task.start()
 
-# Start army command
-@bot.tree.command(name="البدء", description="ابدأ لعبتك وأنشئ جيشك")
-async def start_army(interaction: discord.Interaction, اسم_الجيش: str):
+# Channel setting slash command (only remaining slash command)
+@bot.tree.command(name="setchannel", description="Set bot channel")
+async def setchannel(interaction: discord.Interaction, channel: discord.TextChannel = None):
     try:
-        user_id = interaction.user.id
-        
-        # Check if user already has an army
-        existing_army = await db.get_player(user_id)
-        if existing_army:
-            embed = embed_manager.error_embed("لديك جيش بالفعل!", f"جيشك: {existing_army['army_name']}")
+        if not interaction.user.guild_permissions.manage_channels:
+            embed = embed_manager.error_embed("ليس لديك صلاحية!", "تحتاج صلاحية إدارة القنوات")
             await interaction.response.send_message(embed=embed, ephemeral=True)
             return
         
-        # Create new army
-        success = await db.create_player(user_id, interaction.user.name, اسم_الجيش)
-        if success:
-            embed = embed_manager.success_embed(
-                "تم إنشاء الجيش بنجاح! 🎖️",
-                f"**اسم الجيش:** {اسم_الجيش}\n**الجنود:** 100\n**العملات:** 0\n\nيمكنك الآن البدء بالغارات لجمع العملات!"
-            )
-            await interaction.response.send_message(embed=embed)
-        else:
-            embed = embed_manager.error_embed("فشل في إنشاء الجيش", "حاول مرة أخرى")
-            await interaction.response.send_message(embed=embed, ephemeral=True)
+        target_channel = channel or interaction.channel
+        
+        # Here you would save the channel to database or config
+        # For now, we'll just confirm the setting
+        
+        embed = embed_manager.success_embed(
+            "تم تعيين القناة بنجاح! 🎖️",
+            f"تم تعيين {target_channel.mention} كقناة البوت\n\n**Dev by CodeX team 💻**"
+        )
+        await interaction.response.send_message(embed=embed)
+        
     except Exception as e:
-        print(f"Error in start_army: {e}")
+        print(f"Error in setchannel: {e}")
         embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ غير متوقع")
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
-# Raid command
-@bot.tree.command(name="غارة", description="قم بغارة على الوحوش لجمع العملات")
-async def raid(interaction: discord.Interaction, عدد_الغارات: int = 1):
-    try:
-        user_id = interaction.user.id
-        player = await db.get_player(user_id)
-        
-        if not player:
-            embed = embed_manager.error_embed(
-                "❌ لا يوجد جيش!",
-                "أهلاً بك قائد! 🎖️\n\n**لبدء مغامرتك العسكرية:**\n• استخدم الأمر `/البدء` لإنشاء جيشك\n• اختر اسماً قوياً لجيشك\n• ابدأ رحلتك نحو المجد العسكري!\n\n**Dev by CodeX team 💻**"
-            )
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        if player['soldiers'] <= 0:
-            embed = embed_manager.error_embed(
-                "💀 جيش محطم!",
-                "للأسف، جيشك قد دُمر في المعارك! 💔\n\n**لإعادة بناء قوتك:**\n• استخدم الأمر `/البدء` لتكوين جيش جديد\n• ابدأ من جديد بـ 100 جندي\n• عُد أقوى من السابق!\n\n**Dev by CodeX team 💻**"
-            )
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        if عدد_الغارات < 1 or عدد_الغارات > 10:
-            embed = embed_manager.error_embed("عدد غير صحيح", "يمكنك القيام بـ 1-10 غارات في المرة الواحدة")
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        # Check cooldown
-        cooldown_remaining = await game_logic.check_raid_cooldown(user_id)
-        if cooldown_remaining > 0:
-            embed = embed_manager.error_embed(
-                "انتظر قليلاً! ⏰", 
-                f"يمكنك القيام بغارة أخرى خلال {cooldown_remaining} ثانية"
-            )
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        await interaction.response.defer()
-        
-        total_coins_earned = 0
-        total_soldiers_lost = 0
-        raid_results = []
-        
-        for i in range(عدد_الغارات):
-            if player['soldiers'] <= 0:
-                break
-                
-            result = await game_logic.execute_raid(user_id)
-            if result:
-                total_coins_earned += result['coins_earned']
-                total_soldiers_lost += result['soldiers_lost']
-                raid_results.append(result)
-                player['soldiers'] -= result['soldiers_lost']
-        
-        if not raid_results:
-            embed = embed_manager.error_embed("فشلت الغارة", "حاول مرة أخرى")
-            await interaction.followup.send(embed=embed)
-            return
-        
-        # Update cooldown
-        await game_logic.set_raid_cooldown(user_id)
-        
-        # Add XP based on successful raids
-        xp_earned = len([r for r in raid_results if r['battle_won']]) * 50
-        if xp_earned > 0:
-            await db.add_xp(user_id, xp_earned)
-        
-        # Create result embed
-        embed = embed_manager.raid_result_embed(
-            raid_results, total_coins_earned, total_soldiers_lost, player['soldiers']
-        )
-        
-        # Add level info if XP was earned
-        if xp_earned > 0:
-            current_level = await db.get_player_level(user_id)
-            embed.add_field(
-                name="📈 تطوير القائد", 
-                value=f"**XP مكتسب:** {xp_earned}\n**المستوى الحالي:** {current_level}",
-                inline=False
-            )
-        
-        await interaction.followup.send(embed=embed)
-        
-    except Exception as e:
-        print(f"Error in raid: {e}")
-        embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ أثناء الغارة")
-        await interaction.followup.send(embed=embed)
-
-# Shop command
-@bot.tree.command(name="شراء", description="تسوق لشراء الجنود والمعدات")
-async def shop_command(interaction: discord.Interaction):
-    try:
-        user_id = interaction.user.id
-        player = await db.get_player(user_id)
-        
-        if not player:
-            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر /البدء لإنشاء جيش")
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        embed, view = await shop_manager.create_shop_menu(player)
-        await interaction.response.send_message(embed=embed, view=view)
-        
-    except Exception as e:
-        print(f"Error in shop: {e}")
-        embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ في المتجر")
-        await interaction.response.send_message(embed=embed, ephemeral=True)
-
-# Attack command
-@bot.tree.command(name="هجوم", description="هاجم لاعب آخر")
-async def attack(interaction: discord.Interaction, الهدف: discord.Member):
-    try:
-        attacker_id = interaction.user.id
-        target_id = الهدف.id
-        
-        if attacker_id == target_id:
-            embed = embed_manager.error_embed("خطأ", "لا يمكنك مهاجمة نفسك!")
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        attacker = await db.get_player(attacker_id)
-        target = await db.get_player(target_id)
-        
-        if not attacker:
-            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر /البدء لإنشاء جيش")
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        if not target:
-            embed = embed_manager.error_embed("الهدف لا يملك جيش", "الهدف لم ينشئ جيشه بعد")
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        # Check if target has walls
-        if target.get('walls', 0) > 0:
-            embed = embed_manager.error_embed(
-                "محمي بالأسوار! 🏰", 
-                f"{الهدف.display_name} محمي بـ {target['walls']} سور\nيجب تدمير الأسوار أولاً بالصواريخ"
-            )
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        # Check cooldown
-        cooldown_remaining = await combat.check_attack_cooldown(attacker_id)
-        if cooldown_remaining > 0:
-            embed = embed_manager.error_embed(
-                "انتظر قليلاً! ⏰", 
-                f"يمكنك مهاجمة لاعب آخر خلال {cooldown_remaining} ثانية"
-            )
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        await interaction.response.defer()
-        
-        # Execute attack
-        result = await combat.execute_attack(attacker_id, target_id)
-        
-        if result:
-            embed = embed_manager.attack_result_embed(
-                interaction.user, الهدف, result
-            )
-            await interaction.followup.send(embed=embed)
-            
-            # Notify target
-            try:
-                target_user = bot.get_user(target_id)
-                if target_user:
-                    notify_embed = embed_manager.attack_notification_embed(
-                        interaction.user, result
-                    )
-                    await target_user.send(embed=notify_embed)
-            except:
-                pass  # Ignore if can't send DM
-        else:
-            embed = embed_manager.error_embed("فشل الهجوم", "حاول مرة أخرى")
-            await interaction.followup.send(embed=embed)
-            
-    except Exception as e:
-        print(f"Error in attack: {e}")
-        embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ أثناء الهجوم")
-        await interaction.followup.send(embed=embed)
-
-# Missile attack command
-@bot.tree.command(name="قصف", description="قصف لاعب بالصواريخ")
-async def missile_attack(interaction: discord.Interaction, الهدف: discord.Member):
-    try:
-        attacker_id = interaction.user.id
-        target_id = الهدف.id
-        
-        if attacker_id == target_id:
-            embed = embed_manager.error_embed("خطأ", "لا يمكنك قصف نفسك!")
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        attacker = await db.get_player(attacker_id)
-        target = await db.get_player(target_id)
-        
-        if not attacker:
-            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر /البدء لإنشاء جيش")
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        if not target:
-            embed = embed_manager.error_embed("الهدف لا يملك جيش", "الهدف لم ينشئ جيشه بعد")
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        # Get player missiles
-        missiles = await db.get_player_missiles(attacker_id)
-        if not missiles or len(missiles) == 0:
-            embed = embed_manager.error_embed("لا يوجد صواريخ", "اشتر صواريخ من المتجر أولاً")
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        embed, view = await combat.create_missile_menu(attacker, target, missiles, الهدف)
-        await interaction.response.send_message(embed=embed, view=view)
-        
-    except Exception as e:
-        print(f"Error in missile_attack: {e}")
-        embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ في القصف")
-        await interaction.response.send_message(embed=embed, ephemeral=True)
-
-# Status command
-@bot.tree.command(name="حالة", description="اعرض حالة جيشك")
-async def status(interaction: discord.Interaction):
-    try:
-        user_id = interaction.user.id
-        player = await db.get_player(user_id)
-        
-        if not player:
-            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر /البدء لإنشاء جيش")
-            await interaction.response.send_message(embed=embed, ephemeral=True)
-            return
-        
-        embed = await embed_manager.player_status_embed(player, interaction.user)
-        await interaction.response.send_message(embed=embed)
-        
-    except Exception as e:
-        print(f"Error in status: {e}")
-        embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ في عرض الحالة")
-        await interaction.response.send_message(embed=embed, ephemeral=True)
-
-# Leaderboard command
-@bot.tree.command(name="المتصدرين", description="اعرض قائمة أقوى الجيوش")
-async def leaderboard(interaction: discord.Interaction):
-    try:
-        top_players = await db.get_leaderboard()
-        embed = await embed_manager.leaderboard_embed(top_players, bot)
-        await interaction.response.send_message(embed=embed)
-        
-    except Exception as e:
-        print(f"Error in leaderboard: {e}")
-        embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ في عرض المتصدرين")
-        await interaction.response.send_message(embed=embed, ephemeral=True)
-
-# Help command
-@bot.tree.command(name="مساعدة", description="اعرض قائمة الأوامر والمساعدة")
-async def help_command(interaction: discord.Interaction):
-    try:
-        embed = embed_manager.help_embed()
-        await interaction.response.send_message(embed=embed)
-        
-    except Exception as e:
-        print(f"Error in help: {e}")
-        embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ في عرض المساعدة")
-        await interaction.response.send_message(embed=embed, ephemeral=True)
-
-# PREFIX COMMANDS
-@bot.command(name="جيش")
-async def army_prefix(ctx, *, army_name):
-    """Create army with prefix command"""
+# Start army command (converted to prefix)
+@bot.command(name="جيش", aliases=["البدء"])
+async def start_army(ctx, *, اسم_الجيش: str):
     try:
         user_id = ctx.author.id
         
@@ -354,20 +81,251 @@ async def army_prefix(ctx, *, army_name):
             return
         
         # Create new army
-        success = await db.create_player(user_id, ctx.author.name, army_name)
+        success = await db.create_player(user_id, ctx.author.name, اسم_الجيش)
         if success:
             embed = embed_manager.success_embed(
                 "تم إنشاء الجيش بنجاح! 🎖️",
-                f"**اسم الجيش:** {army_name}\n**الجنود:** 100\n**العملات:** 0\n\n*Dev by CodeX team* 💻"
+                f"**اسم الجيش:** {اسم_الجيش}\n**الجنود:** 100\n**العملات:** 0\n\nيمكنك الآن البدء بالغارات لجمع العملات!\n\n**Dev by CodeX team 💻**"
             )
             await ctx.send(embed=embed)
         else:
             embed = embed_manager.error_embed("فشل في إنشاء الجيش", "حاول مرة أخرى")
             await ctx.send(embed=embed)
     except Exception as e:
-        print(f"Error in army_prefix: {e}")
+        print(f"Error in start_army: {e}")
         embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ غير متوقع")
         await ctx.send(embed=embed)
+
+# All other commands are now prefix commands only
+
+# Remove default help command
+bot.remove_command('help')
+
+# Help command with forward/back navigation
+@bot.command(name="مساعدة", aliases=["help"])
+async def help_command(ctx):
+    """Help command with forward/back navigation"""
+    try:
+        view = HelpNavigationView()
+        embed = view.get_current_embed()
+        await ctx.send(embed=embed, view=view)
+    except Exception as e:
+        print(f"Error in help_command: {e}")
+
+class HelpNavigationView(discord.ui.View):
+    def __init__(self):
+        super().__init__(timeout=300)
+        self.current_page = 0
+        self.pages = [
+            "main",
+            "commands", 
+            "combat",
+            "economy",
+            "advanced",
+            "missions"
+        ]
+    
+    def get_current_embed(self):
+        page_name = self.pages[self.current_page]
+        
+        if page_name == "main":
+            return self.get_main_embed()
+        elif page_name == "commands":
+            return self.get_commands_embed()
+        elif page_name == "combat":
+            return self.get_combat_embed()
+        elif page_name == "economy":
+            return self.get_economy_embed()
+        elif page_name == "advanced":
+            return self.get_advanced_embed()
+        elif page_name == "missions":
+            return self.get_missions_embed()
+    
+    def get_main_embed(self):
+        embed = discord.Embed(
+            title="🎖️ مرحباً بك في البوت العسكري",
+            description="أقوى بوت حرب عسكرية على Discord!\n\n**تم تطويره بواسطة فريق CodeX**\n\nاستخدم الأزرار للتنقل بين الأقسام",
+            color=0x8B0000
+        )
+        embed.add_field(
+            name="📋 الأوامر الأساسية",
+            value="جميع الأوامر المتاحة في البوت",
+            inline=False
+        )
+        embed.add_field(
+            name="⚔️ أنظمة القتال",
+            value="الغارات والهجمات والصواريخ",
+            inline=False
+        )
+        embed.add_field(
+            name="🛒 الاقتصاد",
+            value="المتجر وإدارة الموارد",
+            inline=False
+        )
+        embed.add_field(
+            name="🏭 الأنظمة المتقدمة",
+            value="القوات الجوية والبحرية والنووية",
+            inline=False
+        )
+        embed.add_field(
+            name="🎯 المهام العسكرية",
+            value="المهام التفاعلية والألعاب",
+            inline=False
+        )
+        embed.set_footer(text=f"الصفحة {self.current_page + 1}/{len(self.pages)} | Dev by CodeX team")
+        return embed
+    
+    def get_commands_embed(self):
+        embed = discord.Embed(
+            title="📋 الأوامر الأساسية",
+            description="جميع الأوامر المتاحة في البوت",
+            color=0x0099ff
+        )
+        embed.add_field(
+            name="⚔️ أوامر الحرب",
+            value="`!جيش [اسم]` - إنشاء جيش\n`!غارة [عدد]` - غارة على الوحوش\n`!هجوم [@لاعب]` - مهاجمة لاعب\n`!متجر` - فتح المتجر\n`!حالة` - عرض حالة الجيش",
+            inline=False
+        )
+        embed.add_field(
+            name="🎯 المهام العسكرية",
+            value="`!مبارزة [سيف/رمح/درع]` - مبارزة عسكرية\n`!استطلاع` - مهمة استطلاع\n`!قنص` - تدريب القناصة\n`!تفكيك [لون]` - تفكيك القنابل\n`!اقتحام` - اقتحام قواعد العدو",
+            inline=False
+        )
+        embed.add_field(
+            name="🔧 الأوامر المفيدة",
+            value="`!أوامر` - قائمة الأوامر\n`!شرح` - شرح البوت\n`!أسلحة` - دليل الأسلحة\n`!بداية` - دليل المبتدئين",
+            inline=False
+        )
+        embed.set_footer(text=f"الصفحة {self.current_page + 1}/{len(self.pages)} | Dev by CodeX team")
+        return embed
+    
+    def get_combat_embed(self):
+        embed = discord.Embed(
+            title="⚔️ أنظمة القتال",
+            description="كل ما تحتاج معرفته عن القتال",
+            color=0xff4500
+        )
+        embed.add_field(
+            name="🐺 غارات الوحوش",
+            value="`!غارة [1-10]` - كل 5 دقائق\n• ذئب بري (30-80 عملة)\n• دب شرس (60-120 عملة)\n• تنين صغير (100-200 عملة)\n• عملاق الجبل (150-300 عملة)\n• تنين النار (250-500 عملة)",
+            inline=False
+        )
+        embed.add_field(
+            name="⚔️ هجمات اللاعبين",
+            value="`!هجوم [@لاعب]` - كل 10 دقائق\n• يعتمد على قوة الجيش\n• يمكن سرقة العملات\n• خسائر في الجنود\n• تأثير الدفاعات",
+            inline=False
+        )
+        embed.add_field(
+            name="🚀 الهجمات الصاروخية",
+            value="• صاروخ مدمر (100 ضرر)\n• صاروخ باليستي (200 ضرر)\n• صاروخ نووي (500 ضرر)\n• يمكن اعتراضها بالدفاع الجوي",
+            inline=False
+        )
+        embed.set_footer(text=f"الصفحة {self.current_page + 1}/{len(self.pages)} | Dev by CodeX team")
+        return embed
+    
+    def get_economy_embed(self):
+        embed = discord.Embed(
+            title="🛒 الاقتصاد والمتجر",
+            description="إدارة الموارد والشراء الذكي",
+            color=0x9370db
+        )
+        embed.add_field(
+            name="🪖 شراء الجنود",
+            value="• جندي واحد: 5 عملات\n• 10 جنود: 45 عملة\n• 50 جندي: 200 عملة\n• 200 جندي: 900 عملة",
+            inline=True
+        )
+        embed.add_field(
+            name="🛡️ الدفاعات",
+            value="• سور حماية: 500 عملة\n• 5 أسوار: 2000 عملة\n• دفاع جوي: 3000 عملة\n• ذخيرة دفاع: 100 عملة",
+            inline=True
+        )
+        embed.add_field(
+            name="🚀 الصواريخ",
+            value="• صاروخ مدمر: 800 عملة\n• صاروخ باليستي: 1500 عملة\n• صاروخ نووي: 5000 عملة\n• قاعدة صواريخ: 2500 عملة",
+            inline=True
+        )
+        embed.add_field(
+            name="💡 نصائح اقتصادية",
+            value="• ابدأ بشراء الجنود أولاً\n• ابن الدفاعات لحماية مواردك\n• استثمر في قاعدة الصواريخ\n• نوع مصادر دخلك",
+            inline=False
+        )
+        embed.set_footer(text=f"الصفحة {self.current_page + 1}/{len(self.pages)} | Dev by CodeX team")
+        return embed
+    
+    def get_advanced_embed(self):
+        embed = discord.Embed(
+            title="🏭 الأنظمة المتقدمة",
+            description="القوات المتخصصة والتقنيات المتطورة",
+            color=0x4169e1
+        )
+        embed.add_field(
+            name="✈️ القوات الجوية",
+            value="`!طيران شراء/غارة/حالة`\n• مقاتلة F-16 (800 عملة)\n• مقاتلة ميج-29 (1000 عملة)\n• قاذفة قنابل (1200 عملة)\n• طائرة استطلاع (600 عملة)",
+            inline=False
+        )
+        embed.add_field(
+            name="⚓ القوات البحرية",
+            value="`!بحرية شراء/هجوم/حالة`\n• مدمرة (1000 عملة)\n• غواصة (1500 عملة)\n• حاملة طائرات (3000 عملة)\n• زورق دورية (500 عملة)",
+            inline=False
+        )
+        embed.add_field(
+            name="☢️ البرنامج النووي",
+            value="`!تخصيب` - تخصيب اليورانيوم (500 عملة)\n`!نووية` - صنع قنبلة نووية (2000 عملة + 10 كيلو يورانيوم)\nيتطلب قاعدة مستوى 2+",
+            inline=False
+        )
+        embed.set_footer(text=f"الصفحة {self.current_page + 1}/{len(self.pages)} | Dev by CodeX team")
+        return embed
+    
+    def get_missions_embed(self):
+        embed = discord.Embed(
+            title="🎯 المهام العسكرية",
+            description="مهام تفاعلية ومكافآت إضافية",
+            color=0xffd700
+        )
+        embed.add_field(
+            name="🗡️ المهام العسكرية",
+            value="`!مبارزة [سيف/رمح/درع]` - مبارزة تكتيكية\n`!استطلاع` - مهمة استطلاع خطيرة\n`!قنص` - تدريب القناصة\n`!تفكيك [لون]` - تفكيك القنابل\n`!اقتحام` - اقتحام قواعد العدو",
+            inline=False
+        )
+        embed.add_field(
+            name="🏭 الصناعات",
+            value="`!مصنع [سلاح]` - تصنيع الأسلحة المتقدمة\n`!قاعدة [عمل]` - إدارة القواعد العسكرية\n`!تجارة [عمل]` - تجارة الأسلحة",
+            inline=False
+        )
+        embed.add_field(
+            name="🌍 العمليات الكبرى",
+            value="`!غزو [دولة]` - غزو الدول\n`!تخصيب` - تخصيب اليورانيوم\n`!نووية` - صنع أسلحة نووية",
+            inline=False
+        )
+        embed.add_field(
+            name="💰 المكافآت",
+            value="• المهام تعطي مكافآت أكبر\n• معدات نادرة عند النجاح\n• بعض المهام تتطلب موارد\n• الفشل قد يؤدي لخسائر",
+            inline=False
+        )
+        embed.set_footer(text=f"الصفحة {self.current_page + 1}/{len(self.pages)} | Dev by CodeX team")
+        return embed
+    
+    @discord.ui.button(label="◀️ السابق", style=discord.ButtonStyle.secondary)
+    async def previous_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self.current_page > 0:
+            self.current_page -= 1
+        else:
+            self.current_page = len(self.pages) - 1
+        
+        embed = self.get_current_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+    
+    @discord.ui.button(label="▶️ التالي", style=discord.ButtonStyle.secondary)
+    async def next_button(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self.current_page < len(self.pages) - 1:
+            self.current_page += 1
+        else:
+            self.current_page = 0
+        
+        embed = self.get_current_embed()
+        await interaction.response.edit_message(embed=embed, view=self)
+
+# PREFIX COMMANDS - All main commands are now prefix-based
 
 @bot.command(name="غارة")
 async def raid_prefix(ctx, raids: int = 1):

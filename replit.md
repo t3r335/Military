@@ -129,6 +129,10 @@ Changelog:
 - June 23, 2025: Added XP rewards for raids (50 XP per successful raid) and combat activities
 - June 23, 2025: Updated shop system to show level discounts and savings
 - June 23, 2025: Integrated player level display in status and shop interfaces
+- June 23, 2025: MAJOR UPDATE - Removed all slash commands except /setchannel
+- June 23, 2025: Converted all main commands to prefix-only system
+- June 23, 2025: Implemented new help command (!مساعدة) with forward/back navigation buttons
+- June 23, 2025: Created 6-page help system with detailed command explanations and usage guides
 ```
 
 ## User Preferences
