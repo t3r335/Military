@@ -856,6 +856,24 @@ async def commands_list(ctx):
         )
         
         embed.add_field(
+            name="☢️ العمليات النووية",
+            value="`!تخصيب` - تخصيب اليورانيوم\n`!نووية` - صنع قنبلة نووية\n`!غزو [دولة]` - غزو الدول",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="🚁 القوات المسلحة",
+            value="`!طيران [شراء/غارة/حالة]` - القوات الجوية\n`!بحرية [شراء/هجوم/حالة]` - القوات البحرية",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="🏭 البنية العسكرية",
+            value="`!مصنع [سلاح]` - تصنيع الأسلحة\n`!قاعدة [بناء/ترقية/حالة]` - إدارة القواعد\n`!تجارة [شراء/بيع/سوق]` - تجارة الأسلحة",
+            inline=False
+        )
+        
+        embed.add_field(
             name="ℹ️ معلومات وأوامر إضافية",
             value="`!أوامر` - قائمة الأوامر\n`/المتصدرين` - قائمة أقوى الجيوش\n`/مساعدة` - المساعدة التفصيلية",
             inline=False
@@ -872,6 +890,742 @@ async def commands_list(ctx):
         
     except Exception as e:
         print(f"Error in commands_list: {e}")
+
+# ADVANCED MILITARY OPERATIONS
+@bot.command(name="تخصيب")
+async def uranium_enrichment(ctx):
+    """Uranium enrichment for nuclear program"""
+    try:
+        player = await db.get_player(ctx.author.id)
+        if not player:
+            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر !جيش لإنشاء جيش")
+            await ctx.send(embed=embed)
+            return
+        
+        if player['coins'] < 500:
+            embed = embed_manager.error_embed("موارد غير كافية!", "تحتاج 500 عملة لبدء برنامج تخصيب اليورانيوم")
+            await ctx.send(embed=embed)
+            return
+        
+        if player.get('base_level', 0) < 2:
+            embed = embed_manager.error_embed("قاعدة غير متطورة!", "تحتاج قاعدة مستوى 2 على الأقل للبرنامج النووي")
+            await ctx.send(embed=embed)
+            return
+        
+        # Deduct enrichment cost
+        await db.spend_coins(ctx.author.id, 500)
+        
+        # Enrichment process
+        enrichment_success = random.random() > 0.3  # 70% success rate
+        
+        embed = discord.Embed(
+            title="☢️ برنامج تخصيب اليورانيوم",
+            color=0x32CD32
+        )
+        
+        if enrichment_success:
+            uranium_amount = random.randint(5, 15)
+            embed.description = f"**نجح التخصيب!** ⚛️\n\nتم إنتاج يورانيوم مخصب عالي الجودة"
+            embed.color = 0x00ff00
+            embed.add_field(name="☢️ اليورانيوم المنتج", value=f"{uranium_amount} كيلوجرام", inline=True)
+            embed.add_field(name="🔬 درجة النقاء", value="90%+", inline=True)
+            
+            # Add uranium to inventory
+            await db.add_item(ctx.author.id, 'nuclear', 'يورانيوم مخصب', uranium_amount)
+        else:
+            embed.description = f"**فشل التخصيب!** ⚠️\n\nحدث عطل في أجهزة الطرد المركزي"
+            embed.color = 0xff6600
+            embed.add_field(name="💰 خسارة مالية", value="تم فقدان 500 عملة", inline=True)
+            embed.add_field(name="🔧 حالة المعدات", value="تحتاج صيانة", inline=True)
+        
+        embed.set_footer(text="Dev by CodeX team 💻 | برنامج نووي سري")
+        await ctx.send(embed=embed)
+        
+    except Exception as e:
+        print(f"Error in uranium_enrichment: {e}")
+
+@bot.command(name="نووية")
+async def nuclear_bomb(ctx):
+    """Create nuclear weapons"""
+    try:
+        player = await db.get_player(ctx.author.id)
+        if not player:
+            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر !جيش لإنشاء جيش")
+            await ctx.send(embed=embed)
+            return
+        
+        # Check uranium inventory
+        inventory = await db.get_player_inventory(ctx.author.id)
+        uranium = inventory.get('nuclear', {}).get('يورانيوم مخصب', 0)
+        
+        if uranium < 10:
+            embed = embed_manager.error_embed("يورانيوم غير كافي!", f"تحتاج 10 كيلوجرام يورانيوم مخصب (لديك {uranium})")
+            await ctx.send(embed=embed)
+            return
+        
+        if player['coins'] < 2000:
+            embed = embed_manager.error_embed("موارد غير كافية!", "تحتاج 2000 عملة لصنع قنبلة نووية")
+            await ctx.send(embed=embed)
+            return
+        
+        # Deduct resources
+        await db.spend_coins(ctx.author.id, 2000)
+        await db.use_item(ctx.author.id, 'nuclear', 'يورانيوم مخصب', 10)
+        
+        # Nuclear bomb creation
+        bomb_types = [
+            {"name": "قنبلة نووية تكتيكية", "power": 50, "description": "للأهداف العسكرية"},
+            {"name": "قنبلة نووية استراتيجية", "power": 100, "description": "تدمير شامل"},
+            {"name": "رأس نووي باليستي", "power": 150, "description": "صاروخ عابر للقارات"}
+        ]
+        
+        bomb = random.choice(bomb_types)
+        
+        embed = discord.Embed(
+            title="💥 صنع سلاح نووي",
+            description=f"**تم تصنيع {bomb['name']} بنجاح!** ☢️",
+            color=0xff4500
+        )
+        
+        embed.add_field(name="⚛️ القوة التدميرية", value=f"{bomb['power']} كيلوطن", inline=True)
+        embed.add_field(name="📝 الوصف", value=bomb['description'], inline=True)
+        embed.add_field(name="🎯 حالة السلاح", value="جاهز للاستخدام", inline=True)
+        
+        # Add nuclear weapon to inventory
+        await db.add_item(ctx.author.id, 'nuclear', bomb['name'], 1)
+        
+        embed.set_footer(text="Dev by CodeX team 💻 | سلاح دمار شامل")
+        await ctx.send(embed=embed)
+        
+    except Exception as e:
+        print(f"Error in nuclear_bomb: {e}")
+
+@bot.command(name="غزو")
+async def invade_country(ctx, *, country_name=None):
+    """Invade countries"""
+    try:
+        if not country_name:
+            embed = discord.Embed(
+                title="🌍 غزو الدول",
+                description="استخدم: `!غزو [اسم الدولة]`\n\nالدول المتاحة للغزو:",
+                color=0x8B0000
+            )
+            countries = ["سوريا", "العراق", "لبنان", "الأردن", "فلسطين", "اليمن", "ليبيا", "تونس", "الجزائر", "المغرب"]
+            embed.add_field(name="🎯 أهداف متاحة", value=" | ".join(countries), inline=False)
+            embed.set_footer(text="Dev by CodeX team 💻")
+            await ctx.send(embed=embed)
+            return
+        
+        player = await db.get_player(ctx.author.id)
+        if not player:
+            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر !جيش لإنشاء جيش")
+            await ctx.send(embed=embed)
+            return
+        
+        if player['soldiers'] < 1000:
+            embed = embed_manager.error_embed("جيش صغير!", "تحتاج على الأقل 1000 جندي لغزو دولة")
+            await ctx.send(embed=embed)
+            return
+        
+        if player['coins'] < 1000:
+            embed = embed_manager.error_embed("موارد غير كافية!", "تحتاج 1000 عملة لتمويل الغزو")
+            await ctx.send(embed=embed)
+            return
+        
+        # Country data
+        countries = {
+            "سوريا": {"difficulty": 4, "resources": 3000, "soldiers": 500},
+            "العراق": {"difficulty": 5, "resources": 4000, "soldiers": 700},
+            "لبنان": {"difficulty": 2, "resources": 1500, "soldiers": 200},
+            "الأردن": {"difficulty": 3, "resources": 2000, "soldiers": 300},
+            "فلسطين": {"difficulty": 3, "resources": 2500, "soldiers": 400},
+            "اليمن": {"difficulty": 4, "resources": 2000, "soldiers": 300},
+            "ليبيا": {"difficulty": 3, "resources": 3500, "soldiers": 600},
+            "تونس": {"difficulty": 2, "resources": 1800, "soldiers": 250},
+            "الجزائر": {"difficulty": 4, "resources": 3000, "soldiers": 500},
+            "المغرب": {"difficulty": 3, "resources": 2200, "soldiers": 350}
+        }
+        
+        target_country = countries.get(country_name.lower())
+        if not target_country:
+            embed = embed_manager.error_embed("دولة غير موجودة!", "اختر دولة من القائمة المتاحة")
+            await ctx.send(embed=embed)
+            return
+        
+        # Deduct invasion cost
+        await db.spend_coins(ctx.author.id, 1000)
+        
+        # Calculate success chance
+        success_chance = min(0.8, player['soldiers'] / (target_country['difficulty'] * 500))
+        invasion_success = random.random() < success_chance
+        
+        embed = discord.Embed(
+            title=f"🏴‍☠️ غزو {country_name}",
+            color=0x8B0000
+        )
+        
+        if invasion_success:
+            losses = random.randint(100, 300)
+            embed.description = f"**نجح الغزو!** 🎖️\n\nتم الاستيلاء على {country_name} بنجاح"
+            embed.color = 0x00ff00
+            embed.add_field(name="💰 موارد مصادرة", value=f"+{target_country['resources']} عملة", inline=True)
+            embed.add_field(name="🪖 جنود محررون", value=f"+{target_country['soldiers']} جندي", inline=True)
+            embed.add_field(name="💀 خسائرنا", value=f"-{losses} جندي", inline=True)
+            
+            await db.add_coins(ctx.author.id, target_country['resources'])
+            new_soldiers = max(0, player['soldiers'] - losses + target_country['soldiers'])
+            await db.update_player(ctx.author.id, soldiers=new_soldiers)
+        else:
+            losses = random.randint(200, 500)
+            embed.description = f"**فشل الغزو!** 💀\n\nواجهت مقاومة شديدة من {country_name}"
+            embed.color = 0xff0000
+            embed.add_field(name="💀 خسائر فادحة", value=f"-{losses} جندي", inline=True)
+            embed.add_field(name="📊 حالة الغزو", value="انسحاب تكتيكي", inline=True)
+            
+            new_soldiers = max(0, player['soldiers'] - losses)
+            await db.update_player(ctx.author.id, soldiers=new_soldiers)
+            
+            if new_soldiers == 0:
+                await db.delete_player(ctx.author.id)
+                embed.add_field(name="⚠️ تحذير", value="تم تدمير جيشك بالكامل!", inline=False)
+        
+        embed.set_footer(text="Dev by CodeX team 💻 | عملية عسكرية")
+        await ctx.send(embed=embed)
+        
+    except Exception as e:
+        print(f"Error in invade_country: {e}")
+
+@bot.command(name="طيران")
+async def air_force(ctx, action=None):
+    """Manage air force"""
+    try:
+        if not action:
+            embed = discord.Embed(
+                title="✈️ القوات الجوية",
+                description="إدارة أسطولك الجوي\n\nاستخدم: `!طيران [شراء/غارة/حالة]`",
+                color=0x87CEEB
+            )
+            embed.add_field(name="🛒 شراء", value="شراء طائرات جديدة", inline=True)
+            embed.add_field(name="💥 غارة", value="تنفيذ غارة جوية", inline=True)
+            embed.add_field(name="📊 حالة", value="عرض الأسطول الجوي", inline=True)
+            embed.set_footer(text="Dev by CodeX team 💻")
+            await ctx.send(embed=embed)
+            return
+        
+        player = await db.get_player(ctx.author.id)
+        if not player:
+            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر !جيش لإنشاء جيش")
+            await ctx.send(embed=embed)
+            return
+        
+        if action.lower() == "شراء":
+            if player['coins'] < 800:
+                embed = embed_manager.error_embed("موارد غير كافية!", "تحتاج 800 عملة لشراء طائرة")
+                await ctx.send(embed=embed)
+                return
+            
+            aircraft_types = [
+                {"name": "مقاتلة F-16", "cost": 800, "power": 50},
+                {"name": "مقاتلة ميج-29", "cost": 1000, "power": 60},
+                {"name": "قاذفة قنابل", "cost": 1200, "power": 80},
+                {"name": "طائرة استطلاع", "cost": 600, "power": 30}
+            ]
+            
+            aircraft = random.choice(aircraft_types)
+            await db.spend_coins(ctx.author.id, aircraft['cost'])
+            await db.add_item(ctx.author.id, 'aircraft', aircraft['name'], 1)
+            
+            embed = discord.Embed(
+                title="✈️ شراء طائرة",
+                description=f"تم شراء **{aircraft['name']}** بنجاح!",
+                color=0x00ff00
+            )
+            embed.add_field(name="💰 التكلفة", value=f"{aircraft['cost']} عملة", inline=True)
+            embed.add_field(name="⚡ القوة القتالية", value=f"{aircraft['power']}", inline=True)
+            
+        elif action.lower() == "غارة":
+            inventory = await db.get_player_inventory(ctx.author.id)
+            aircraft = inventory.get('aircraft', {})
+            
+            if not aircraft:
+                embed = embed_manager.error_embed("لا توجد طائرات!", "اشتر طائرات أولاً باستخدام !طيران شراء")
+                await ctx.send(embed=embed)
+                return
+            
+            # Air raid execution
+            total_power = sum(aircraft.values()) * 20
+            raid_success = random.random() > 0.4
+            
+            if raid_success:
+                coins_earned = random.randint(200, 500)
+                embed = discord.Embed(
+                    title="💥 غارة جوية ناجحة",
+                    description="تم تدمير أهداف العدو بنجاح!",
+                    color=0x00ff00
+                )
+                embed.add_field(name="💰 غنائم", value=f"+{coins_earned} عملة", inline=True)
+                await db.add_coins(ctx.author.id, coins_earned)
+            else:
+                # Lose some aircraft
+                lost_aircraft = random.choice(list(aircraft.keys()))
+                embed = discord.Embed(
+                    title="💥 فشلت الغارة",
+                    description="تم إسقاط إحدى طائراتك!",
+                    color=0xff0000
+                )
+                embed.add_field(name="💀 خسائر", value=f"فقدت {lost_aircraft}", inline=True)
+                await db.use_item(ctx.author.id, 'aircraft', lost_aircraft, 1)
+        
+        elif action.lower() == "حالة":
+            inventory = await db.get_player_inventory(ctx.author.id)
+            aircraft = inventory.get('aircraft', {})
+            
+            embed = discord.Embed(
+                title="✈️ الأسطول الجوي",
+                description="حالة قواتك الجوية",
+                color=0x87CEEB
+            )
+            
+            if aircraft:
+                for plane, count in aircraft.items():
+                    embed.add_field(name=f"✈️ {plane}", value=f"العدد: {count}", inline=True)
+                total_aircraft = sum(aircraft.values())
+                embed.add_field(name="📊 إجمالي الطائرات", value=f"{total_aircraft} طائرة", inline=False)
+            else:
+                embed.add_field(name="📭 فارغ", value="لا توجد طائرات", inline=False)
+            
+            embed.set_footer(text="Dev by CodeX team 💻")
+            await ctx.send(embed=embed)
+        else:
+            embed = embed_manager.error_embed("أمر غير صحيح!", "استخدم: شراء، غارة، أو حالة")
+            await ctx.send(embed=embed)
+        
+    except Exception as e:
+        print(f"Error in air_force: {e}")
+
+@bot.command(name="بحرية")
+async def navy(ctx, action=None):
+    """Manage naval forces"""
+    try:
+        if not action:
+            embed = discord.Embed(
+                title="🚢 القوات البحرية",
+                description="إدارة أسطولك البحري\n\nاستخدم: `!بحرية [شراء/هجوم/حالة]`",
+                color=0x006994
+            )
+            embed.add_field(name="🛒 شراء", value="بناء سفن حربية", inline=True)
+            embed.add_field(name="⚓ هجوم", value="هجوم بحري", inline=True)
+            embed.add_field(name="📊 حالة", value="عرض الأسطول البحري", inline=True)
+            embed.set_footer(text="Dev by CodeX team 💻")
+            await ctx.send(embed=embed)
+            return
+        
+        player = await db.get_player(ctx.author.id)
+        if not player:
+            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر !جيش لإنشاء جيش")
+            await ctx.send(embed=embed)
+            return
+        
+        if action.lower() == "شراء":
+            if player['coins'] < 1500:
+                embed = embed_manager.error_embed("موارد غير كافية!", "تحتاج 1500 عملة لبناء سفينة حربية")
+                await ctx.send(embed=embed)
+                return
+            
+            ship_types = [
+                {"name": "مدمرة", "cost": 1500, "power": 70, "crew": 50},
+                {"name": "فرقاطة", "cost": 2000, "power": 90, "crew": 80},
+                {"name": "غواصة هجومية", "cost": 2500, "power": 120, "crew": 30},
+                {"name": "حاملة طائرات", "cost": 5000, "power": 200, "crew": 200}
+            ]
+            
+            affordable_ships = [ship for ship in ship_types if ship['cost'] <= player['coins']]
+            if not affordable_ships:
+                embed = embed_manager.error_embed("موارد غير كافية!", "لا تستطيع شراء أي سفينة")
+                await ctx.send(embed=embed)
+                return
+            
+            ship = random.choice(affordable_ships)
+            await db.spend_coins(ctx.author.id, ship['cost'])
+            await db.add_item(ctx.author.id, 'navy', ship['name'], 1)
+            
+            embed = discord.Embed(
+                title="⚓ بناء سفينة حربية",
+                description=f"تم بناء **{ship['name']}** بنجاح!",
+                color=0x00ff00
+            )
+            embed.add_field(name="💰 التكلفة", value=f"{ship['cost']} عملة", inline=True)
+            embed.add_field(name="⚡ القوة البحرية", value=f"{ship['power']}", inline=True)
+            embed.add_field(name="👥 الطاقم", value=f"{ship['crew']} بحار", inline=True)
+            
+        elif action.lower() == "هجوم":
+            inventory = await db.get_player_inventory(ctx.author.id)
+            ships = inventory.get('navy', {})
+            
+            if not ships:
+                embed = embed_manager.error_embed("لا توجد سفن!", "ابن سفن حربية أولاً باستخدام !بحرية شراء")
+                await ctx.send(embed=embed)
+                return
+            
+            # Naval attack
+            fleet_power = sum(ships.values()) * 30
+            attack_success = random.random() > 0.3
+            
+            if attack_success:
+                coins_earned = random.randint(300, 800)
+                soldiers_captured = random.randint(20, 60)
+                embed = discord.Embed(
+                    title="⚓ هجوم بحري ناجح",
+                    description="تم تدمير أهداف العدو الساحلية!",
+                    color=0x00ff00
+                )
+                embed.add_field(name="💰 غنائم", value=f"+{coins_earned} عملة", inline=True)
+                embed.add_field(name="🪖 أسرى", value=f"+{soldiers_captured} جندي", inline=True)
+                await db.add_coins(ctx.author.id, coins_earned)
+                await db.update_player(ctx.author.id, soldiers=player['soldiers'] + soldiers_captured)
+            else:
+                lost_ship = random.choice(list(ships.keys()))
+                embed = discord.Embed(
+                    title="💥 فشل الهجوم البحري",
+                    description="تم إغراق إحدى سفنك!",
+                    color=0xff0000
+                )
+                embed.add_field(name="💀 خسائر", value=f"فقدت {lost_ship}", inline=True)
+                await db.use_item(ctx.author.id, 'navy', lost_ship, 1)
+        
+        elif action.lower() == "حالة":
+            inventory = await db.get_player_inventory(ctx.author.id)
+            ships = inventory.get('navy', {})
+            
+            embed = discord.Embed(
+                title="🚢 الأسطول البحري",
+                description="حالة قواتك البحرية",
+                color=0x006994
+            )
+            
+            if ships:
+                for ship, count in ships.items():
+                    embed.add_field(name=f"⚓ {ship}", value=f"العدد: {count}", inline=True)
+                total_ships = sum(ships.values())
+                embed.add_field(name="📊 إجمالي السفن", value=f"{total_ships} سفينة", inline=False)
+            else:
+                embed.add_field(name="📭 فارغ", value="لا توجد سفن حربية", inline=False)
+            
+            embed.set_footer(text="Dev by CodeX team 💻")
+            await ctx.send(embed=embed)
+        else:
+            embed = embed_manager.error_embed("أمر غير صحيح!", "استخدم: شراء، هجوم، أو حالة")
+            await ctx.send(embed=embed)
+        
+    except Exception as e:
+        print(f"Error in navy: {e}")
+
+@bot.command(name="مصنع")
+async def weapons_factory(ctx, weapon_type=None):
+    """Advanced weapons manufacturing"""
+    try:
+        if not weapon_type:
+            embed = discord.Embed(
+                title="🏭 مصنع الأسلحة",
+                description="تصنيع أسلحة متقدمة\n\nاستخدم: `!مصنع [نوع السلاح]`",
+                color=0x8B4513
+            )
+            embed.add_field(name="🔫 أسلحة متاحة", value="`دبابة` | `طائرة` | `صاروخ` | `مدفع` | `لغم`", inline=False)
+            embed.set_footer(text="Dev by CodeX team 💻")
+            await ctx.send(embed=embed)
+            return
+        
+        player = await db.get_player(ctx.author.id)
+        if not player:
+            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر !جيش لإنشاء جيش")
+            await ctx.send(embed=embed)
+            return
+        
+        weapon_configs = {
+            "دبابة": {"cost": 1200, "materials": 100, "power": 80, "description": "دبابة قتال رئيسية"},
+            "طائرة": {"cost": 1800, "materials": 150, "power": 120, "description": "طائرة مقاتلة متقدمة"},
+            "صاروخ": {"cost": 800, "materials": 80, "power": 60, "description": "صاروخ موجه دقيق"},
+            "مدفع": {"cost": 600, "materials": 60, "power": 45, "description": "مدفعية ثقيلة"},
+            "لغم": {"cost": 200, "materials": 20, "power": 30, "description": "ألغام مضادة للأفراد"}
+        }
+        
+        weapon = weapon_configs.get(weapon_type.lower())
+        if not weapon:
+            embed = embed_manager.error_embed("سلاح غير متاح!", "اختر من الأسلحة المتاحة")
+            await ctx.send(embed=embed)
+            return
+        
+        if player['coins'] < weapon['cost']:
+            embed = embed_manager.error_embed("موارد غير كافية!", f"تحتاج {weapon['cost']} عملة")
+            await ctx.send(embed=embed)
+            return
+        
+        # Check materials
+        inventory = await db.get_player_inventory(ctx.author.id)
+        materials = inventory.get('materials', {}).get('معادن', 0)
+        
+        if materials < weapon['materials']:
+            embed = embed_manager.error_embed("مواد خام غير كافية!", f"تحتاج {weapon['materials']} معدن (لديك {materials})")
+            await ctx.send(embed=embed)
+            return
+        
+        # Manufacturing process
+        manufacturing_success = random.random() > 0.2  # 80% success rate
+        
+        await db.spend_coins(ctx.author.id, weapon['cost'])
+        await db.use_item(ctx.author.id, 'materials', 'معادن', weapon['materials'])
+        
+        embed = discord.Embed(
+            title="🏭 تصنيع الأسلحة",
+            color=0x8B4513
+        )
+        
+        if manufacturing_success:
+            quantity = random.randint(1, 3)
+            embed.description = f"**نجح التصنيع!** 🔧\n\nتم إنتاج {weapon_type} بجودة عالية"
+            embed.color = 0x00ff00
+            embed.add_field(name="🔫 السلاح المنتج", value=f"{quantity}x {weapon_type}", inline=True)
+            embed.add_field(name="⚡ القوة", value=f"{weapon['power']}", inline=True)
+            embed.add_field(name="📝 الوصف", value=weapon['description'], inline=True)
+            
+            await db.add_item(ctx.author.id, 'weapons', weapon_type, quantity)
+        else:
+            embed.description = f"**فشل التصنيع!** ⚠️\n\nحدث عطل في خط الإنتاج"
+            embed.color = 0xff6600
+            embed.add_field(name="💰 خسارة", value=f"تم فقدان {weapon['cost']} عملة", inline=True)
+            embed.add_field(name="🔧 المشكلة", value="عطل في الآلات", inline=True)
+        
+        embed.set_footer(text="Dev by CodeX team 💻 | مجمع صناعي عسكري")
+        await ctx.send(embed=embed)
+        
+    except Exception as e:
+        print(f"Error in weapons_factory: {e}")
+
+@bot.command(name="قاعدة")
+async def military_base(ctx, action=None):
+    """Advanced military base management"""
+    try:
+        if not action:
+            embed = discord.Embed(
+                title="🏗️ إدارة القواعد العسكرية",
+                description="بناء وإدارة القواعد المتقدمة\n\nاستخدم: `!قاعدة [بناء/ترقية/حالة]`",
+                color=0x696969
+            )
+            embed.add_field(name="🏗️ بناء", value="بناء منشآت جديدة", inline=True)
+            embed.add_field(name="⬆️ ترقية", value="ترقية المنشآت الموجودة", inline=True)
+            embed.add_field(name="📊 حالة", value="عرض حالة القواعد", inline=True)
+            embed.set_footer(text="Dev by CodeX team 💻")
+            await ctx.send(embed=embed)
+            return
+        
+        player = await db.get_player(ctx.author.id)
+        if not player:
+            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر !جيش لإنشاء جيش")
+            await ctx.send(embed=embed)
+            return
+        
+        if action.lower() == "بناء":
+            facilities = [
+                {"name": "مطار عسكري", "cost": 3000, "type": "airfield"},
+                {"name": "ميناء حربي", "cost": 3500, "type": "port"},
+                {"name": "مصنع ذخيرة", "cost": 2500, "type": "ammunition"},
+                {"name": "مركز قيادة", "cost": 4000, "type": "command"},
+                {"name": "مستشفى عسكري", "cost": 2000, "type": "hospital"}
+            ]
+            
+            affordable_facilities = [f for f in facilities if f['cost'] <= player['coins']]
+            if not affordable_facilities:
+                embed = embed_manager.error_embed("موارد غير كافية!", "لا تستطيع بناء أي منشأة")
+                await ctx.send(embed=embed)
+                return
+            
+            facility = random.choice(affordable_facilities)
+            await db.spend_coins(ctx.author.id, facility['cost'])
+            await db.add_item(ctx.author.id, 'facilities', facility['name'], 1)
+            
+            embed = discord.Embed(
+                title="🏗️ بناء منشأة عسكرية",
+                description=f"تم بناء **{facility['name']}** بنجاح!",
+                color=0x00ff00
+            )
+            embed.add_field(name="💰 التكلفة", value=f"{facility['cost']} عملة", inline=True)
+            embed.add_field(name="🏗️ النوع", value=facility['type'], inline=True)
+            
+        elif action.lower() == "ترقية":
+            if player.get('base_level', 0) >= 5:
+                embed = embed_manager.error_embed("مستوى أقصى!", "وصلت قاعدتك للمستوى الأقصى")
+                await ctx.send(embed=embed)
+                return
+            
+            upgrade_cost = (player.get('base_level', 0) + 1) * 1000
+            if player['coins'] < upgrade_cost:
+                embed = embed_manager.error_embed("موارد غير كافية!", f"تحتاج {upgrade_cost} عملة للترقية")
+                await ctx.send(embed=embed)
+                return
+            
+            await db.spend_coins(ctx.author.id, upgrade_cost)
+            new_level = player.get('base_level', 0) + 1
+            await db.update_player(ctx.author.id, base_level=new_level)
+            
+            embed = discord.Embed(
+                title="⬆️ ترقية القاعدة العسكرية",
+                description=f"تم ترقية القاعدة إلى المستوى {new_level}!",
+                color=0x00ff00
+            )
+            embed.add_field(name="💰 التكلفة", value=f"{upgrade_cost} عملة", inline=True)
+            embed.add_field(name="📈 المستوى الجديد", value=f"{new_level}/5", inline=True)
+            
+            # Level benefits
+            benefits = {
+                1: "فتح المزيد من الأسلحة",
+                2: "إمكانية البرنامج النووي", 
+                3: "قدرات هجومية متقدمة",
+                4: "دفاعات قوية",
+                5: "قوة عظمى عالمية"
+            }
+            embed.add_field(name="🎯 المزايا الجديدة", value=benefits.get(new_level, "مزايا خاصة"), inline=False)
+            
+        elif action.lower() == "حالة":
+            embed = discord.Embed(
+                title="🏗️ حالة القواعد العسكرية",
+                description=f"**مستوى القاعدة:** {player.get('base_level', 0)}/5",
+                color=0x696969
+            )
+            
+            # Show facilities
+            inventory = await db.get_player_inventory(ctx.author.id)
+            facilities = inventory.get('facilities', {})
+            
+            if facilities:
+                facilities_text = []
+                for facility, count in facilities.items():
+                    facilities_text.append(f"🏗️ {facility}: {count}")
+                embed.add_field(name="المنشآت المبنية", value="\n".join(facilities_text), inline=False)
+            else:
+                embed.add_field(name="المنشآت المبنية", value="لا توجد منشآت إضافية", inline=False)
+            
+            # Base stats
+            embed.add_field(name="🛡️ الدفاعات", value=f"أسوار: {player.get('walls', 0)}\nدفاع جوي: {player.get('air_defense', 0)}", inline=True)
+            embed.add_field(name="🚀 الصواريخ", value=f"قواعد: {player.get('missile_base', 0)}", inline=True)
+            
+            embed.set_footer(text="Dev by CodeX team 💻")
+            await ctx.send(embed=embed)
+        else:
+            embed = embed_manager.error_embed("أمر غير صحيح!", "استخدم: بناء، ترقية، أو حالة")
+            await ctx.send(embed=embed)
+        
+    except Exception as e:
+        print(f"Error in military_base: {e}")
+
+@bot.command(name="تجارة")
+async def arms_trade(ctx, action=None):
+    """Arms trading system"""
+    try:
+        if not action:
+            embed = discord.Embed(
+                title="💼 تجارة الأسلحة",
+                description="تجارة الأسلحة والموارد\n\nاستخدم: `!تجارة [شراء/بيع/سوق]`",
+                color=0x4B0082
+            )
+            embed.add_field(name="🛒 شراء", value="شراء موارد من السوق السوداء", inline=True)
+            embed.add_field(name="💰 بيع", value="بيع الأسلحة الفائضة", inline=True)
+            embed.add_field(name="📈 سوق", value="عرض أسعار السوق", inline=True)
+            embed.set_footer(text="Dev by CodeX team 💻")
+            await ctx.send(embed=embed)
+            return
+        
+        player = await db.get_player(ctx.author.id)
+        if not player:
+            embed = embed_manager.error_embed("لا يوجد لديك جيش!", "استخدم أمر !جيش لإنشاء جيش")
+            await ctx.send(embed=embed)
+            return
+        
+        if action.lower() == "سوق":
+            # Show market prices
+            market_items = [
+                {"name": "معادن خام", "buy_price": 50, "sell_price": 30},
+                {"name": "وقود عسكري", "buy_price": 80, "sell_price": 60},
+                {"name": "ذخيرة", "buy_price": 100, "sell_price": 70},
+                {"name": "قطع غيار", "buy_price": 120, "sell_price": 90},
+                {"name": "معلومات استخباراتية", "buy_price": 200, "sell_price": 150}
+            ]
+            
+            embed = discord.Embed(
+                title="📈 السوق السوداء",
+                description="أسعار اليوم في السوق السوداء",
+                color=0x4B0082
+            )
+            
+            for item in market_items:
+                embed.add_field(
+                    name=f"💼 {item['name']}", 
+                    value=f"شراء: {item['buy_price']}💰\nبيع: {item['sell_price']}💰", 
+                    inline=True
+                )
+            
+        elif action.lower() == "شراء":
+            if player['coins'] < 200:
+                embed = embed_manager.error_embed("موارد غير كافية!", "تحتاج على الأقل 200 عملة للتجارة")
+                await ctx.send(embed=embed)
+                return
+            
+            # Random trade deal
+            deals = [
+                {"item": "معادن خام", "quantity": 20, "price": 200},
+                {"item": "وقود عسكري", "quantity": 15, "price": 300},
+                {"item": "ذخيرة متقدمة", "quantity": 10, "price": 400},
+                {"item": "تقنية عسكرية", "quantity": 5, "price": 500}
+            ]
+            
+            affordable_deals = [d for d in deals if d['price'] <= player['coins']]
+            if not affordable_deals:
+                embed = embed_manager.error_embed("لا توجد صفقات متاحة!", "تحتاج المزيد من العملات")
+                await ctx.send(embed=embed)
+                return
+            
+            deal = random.choice(affordable_deals)
+            await db.spend_coins(ctx.author.id, deal['price'])
+            await db.add_item(ctx.author.id, 'materials', deal['item'], deal['quantity'])
+            
+            embed = discord.Embed(
+                title="💼 صفقة ناجحة",
+                description=f"تم شراء **{deal['quantity']}x {deal['item']}** من السوق السوداء",
+                color=0x00ff00
+            )
+            embed.add_field(name="💰 السعر", value=f"{deal['price']} عملة", inline=True)
+            embed.add_field(name="📦 الكمية", value=f"{deal['quantity']}", inline=True)
+            
+        elif action.lower() == "بيع":
+            inventory = await db.get_player_inventory(ctx.author.id)
+            weapons = inventory.get('weapons', {})
+            
+            if not weapons:
+                embed = embed_manager.error_embed("لا توجد أسلحة للبيع!", "تحتاج أسلحة لبيعها")
+                await ctx.send(embed=embed)
+                return
+            
+            # Sell random weapon
+            weapon_name = random.choice(list(weapons.keys()))
+            sell_price = random.randint(200, 600)
+            
+            await db.use_item(ctx.author.id, 'weapons', weapon_name, 1)
+            await db.add_coins(ctx.author.id, sell_price)
+            
+            embed = discord.Embed(
+                title="💰 بيع ناجح",
+                description=f"تم بيع **{weapon_name}** في السوق السوداء",
+                color=0x00ff00
+            )
+            embed.add_field(name="💰 السعر", value=f"{sell_price} عملة", inline=True)
+            embed.add_field(name="🔫 السلاح", value=weapon_name, inline=True)
+            embed.set_footer(text="Dev by CodeX team 💻 | السوق السوداء")
+            await ctx.send(embed=embed)
+        else:
+            embed = embed_manager.error_embed("أمر غير صحيح!", "استخدم: شراء، بيع، أو سوق")
+            await ctx.send(embed=embed)
+        
+    except Exception as e:
+        print(f"Error in arms_trade: {e}")
 
 # Error handler
 @bot.event

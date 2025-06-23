@@ -107,6 +107,13 @@ Changelog:
 - June 23, 2025: Added 5 military missions (!مبارزة, !استطلاع, !قنص, !تفكيك, !اقتحام)
 - June 23, 2025: Added CodeX team credits throughout all bot responses
 - June 23, 2025: Updated help system to include all new commands and war games
+- June 23, 2025: Implemented nuclear operations (!تخصيب, !نووية) with uranium enrichment system
+- June 23, 2025: Added country invasion system (!غزو) with 10 Middle Eastern countries
+- June 23, 2025: Built comprehensive air force management (!طيران) with aircraft purchase and raids
+- June 23, 2025: Developed naval forces system (!بحرية) with warships and maritime operations
+- June 23, 2025: Created advanced weapons factory (!مصنع) with material requirements
+- June 23, 2025: Implemented military base infrastructure (!قاعدة) with facility construction
+- June 23, 2025: Added arms trading system (!تجارة) with black market operations
 ```
 
 ## User Preferences

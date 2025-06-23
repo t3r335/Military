@@ -345,6 +345,26 @@ class EmbedManager:
             inline=False
         )
         
+        # Advanced military operations
+        embed.add_field(
+            name="☢️ العمليات المتقدمة",
+            value="`!تخصيب` - تخصيب اليورانيوم\n"
+                  "`!نووية` - صنع أسلحة نووية\n"
+                  "`!غزو [دولة]` - غزو الدول\n"
+                  "`!طيران [عمل]` - إدارة القوات الجوية\n"
+                  "`!بحرية [عمل]` - إدارة القوات البحرية",
+            inline=False
+        )
+        
+        # Infrastructure
+        embed.add_field(
+            name="🏭 البنية التحتية",
+            value="`!مصنع [سلاح]` - تصنيع الأسلحة\n"
+                  "`!قاعدة [عمل]` - إدارة القواعد العسكرية\n"
+                  "`!تجارة [عمل]` - تجارة الأسلحة والموارد",
+            inline=False
+        )
+        
         # Game mechanics
         embed.add_field(
             name="🎯 آليات اللعبة",
