@@ -25,7 +25,7 @@ ADMIN_USER_IDS = [
 
 # Bot Owner ID (highest permissions)
 # معرف مالك البوت (أعلى صلاحيات)
-BOT_OWNER_ID = None  # Set this to your main Discord ID / ضع هنا معرف Discord الرئيسي
+BOT_OWNER_ID = 394912002843344898  # Set this to your main Discord ID / ضع هنا معرف Discord الرئيسي
 
 # Admin Commands Help
 # مساعدة الأوامر الإدارية
