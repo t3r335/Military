@@ -137,6 +137,7 @@ Changelog:
 - June 23, 2025: Removed /help slash command - keeping only /setchannel slash command and all others as prefix
 - June 23, 2025: Added channel authorization system - all commands require /setchannel to be used first
 - June 23, 2025: Implemented command blocking for unauthorized channels with informative error messages
+- June 23, 2025: Added /help slash command with interactive navigation (works in all channels)
 ```
 
 ## User Preferences

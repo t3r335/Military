@@ -82,7 +82,16 @@ async def setchannel(interaction: discord.Interaction, channel: discord.TextChan
         embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ غير متوقع")
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
-# Removed /help slash command - now only prefix !مساعدة available
+@bot.tree.command(name="help", description="عرض المساعدة التفاعلية")
+async def help_slash(interaction: discord.Interaction):
+    try:
+        view = HelpNavigationView()
+        embed = view.get_current_embed()
+        await interaction.response.send_message(embed=embed, view=view)
+    except Exception as e:
+        print(f"Error in help_slash: {e}")
+        embed = embed_manager.error_embed("خطأ في النظام", "حدث خطأ في عرض المساعدة")
+        await interaction.response.send_message(embed=embed, ephemeral=True)
 
 # Command authorization decorator
 def require_authorized_channel():
@@ -132,8 +141,8 @@ async def start_army(ctx, *, اسم_الجيش: str):
 # Remove default help command
 bot.remove_command('help')
 
-# Help command with forward/back navigation
-@bot.command(name="مساعدة", aliases=["help"])
+# Help command with forward/back navigation (prefix only)
+@bot.command(name="مساعدة")
 @require_authorized_channel()
 async def help_command(ctx):
     """Help command with forward/back navigation"""
