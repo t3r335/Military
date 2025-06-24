@@ -549,7 +549,7 @@ class HelpNavigationView(discord.ui.View):
 
 # PREFIX COMMANDS - All main commands are now prefix-based
 
-@bot.command(name="غارة")
+@bot.command(name="غارة", aliases=['غاره', 'مغارة', 'مغاره'])
 @require_authorized_channel()
 async def raid_prefix(ctx, raids: int = 1):
     """Raid command with prefix"""

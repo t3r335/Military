@@ -45,6 +45,9 @@ class PostgresDatabase:
                     walls INTEGER DEFAULT 0,
                     air_defense INTEGER DEFAULT 0,
                     air_defense_ammo INTEGER DEFAULT 0,
+                    missile_base INTEGER DEFAULT 0,
+                    total_raids INTEGER DEFAULT 0,
+                    successful_raids INTEGER DEFAULT 0,
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     last_active TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -115,6 +118,14 @@ class PostgresDatabase:
                 )
             ''')
             
+            # Add missing columns if they don't exist
+            try:
+                await connection.execute('ALTER TABLE players ADD COLUMN IF NOT EXISTS missile_base INTEGER DEFAULT 0')
+                await connection.execute('ALTER TABLE players ADD COLUMN IF NOT EXISTS total_raids INTEGER DEFAULT 0')
+                await connection.execute('ALTER TABLE players ADD COLUMN IF NOT EXISTS successful_raids INTEGER DEFAULT 0')
+            except Exception as e:
+                print(f"Note: Column addition handled: {e}")
+            
             # Create indexes
             await connection.execute('CREATE INDEX IF NOT EXISTS idx_players_user_id ON players(user_id)')
             await connection.execute('CREATE INDEX IF NOT EXISTS idx_inventory_user_id ON inventory(user_id)')
@@ -138,8 +149,8 @@ class PostgresDatabase:
         try:
             async with self.pool.acquire() as connection:
                 await connection.execute('''
-                    INSERT INTO players (user_id, username, army_name, soldiers, coins, xp, level, base_level, walls, air_defense, air_defense_ammo)
-                    VALUES ($1, $2, $3, 100, 1000, 0, 1, 1, 0, 0, 0)
+                    INSERT INTO players (user_id, username, army_name, soldiers, coins, xp, level, base_level, walls, air_defense, air_defense_ammo, missile_base, total_raids, successful_raids)
+                    VALUES ($1, $2, $3, 100, 1000, 0, 1, 1, 0, 0, 0, 0, 0, 0)
                 ''', user_id, username, army_name)
                 
                 # Log player creation

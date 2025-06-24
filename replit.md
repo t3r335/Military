@@ -160,6 +160,9 @@ Changelog:
 - June 24, 2025: Reorganized help sections with arrow formatting and proper categorization
 - June 24, 2025: Expanded help system to 6 pages as requested by user
 - June 24, 2025: Added dedicated pages for industries, operations, rewards, and commands
+- June 24, 2025: Fixed raid command with missing database columns and aliases
+- June 24, 2025: Added support for common Arabic variations (مغارة، مغاره)
+- June 24, 2025: Resolved total_raids and successful_raids tracking issues
 ```
 
 ## User Preferences

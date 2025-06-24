@@ -77,11 +77,15 @@ class GameLogic:
             
             # Update player data
             new_soldiers = max(0, player['soldiers'] - soldiers_lost)
+            current_total_raids = player.get('total_raids', 0)
+            current_successful_raids = player.get('successful_raids', 0)
+            
             await self.db.update_player(
                 user_id,
                 soldiers=new_soldiers,
                 coins=player['coins'] + coins_earned,
-                total_raids=player['total_raids'] + 1
+                total_raids=current_total_raids + 1,
+                successful_raids=current_successful_raids + (1 if battle_won else 0)
             )
             
             # If army is completely destroyed, delete player
