@@ -156,6 +156,8 @@ Changelog:
 - June 24, 2025: Added comprehensive player change logging system
 - June 24, 2025: Enhanced channel authorization with duplicate checking
 - June 24, 2025: Limited help system to 2 pages maximum as requested
+- June 24, 2025: Updated help system layout to match user's screenshot design
+- June 24, 2025: Reorganized help sections with arrow formatting and proper categorization
 ```
 
 ## User Preferences

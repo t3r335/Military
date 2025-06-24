@@ -295,51 +295,69 @@ class HelpNavigationView(discord.ui.View):
     def get_main_embed(self):
         embed = discord.Embed(
             title="🎯 المهام العسكرية",
-            description="مهام تفاعلية ومكافآت إضافية",
-            color=0xFF6B35
+            description="**Dev by CodeX team 💻**\n\n",
+            color=0x2F3136
         )
         
         embed.add_field(
             name="🗡️ المهام العسكرية",
-            value="`!مبارزة [سيف/رمح/درع]` - مبارزة تكتيكية\n`!استطلاع` - مهمة استطلاع خطيرة\n`!قنص` - تدريب القناصة\n`!تفكيك [لون]` - تفكيك القنابل\n`!اقتحام` - اقتحام قواعد العدو",
+            value="→ !مبارزة - مبارزة عسكرية تكتيكية\n→ !استطلاع - مهمة استطلاع المناطق\n→ !قنص - تدريب القنص والدقة\n→ !تفكيك - تفكيك القنابل\n→ !اقتحام - اقتحام القواعد",
             inline=False
         )
         
         embed.add_field(
             name="🏭 الصناعات",
-            value="`!مصنع [سلاح]` - تصنيع الأسلحة المتقدمة\n`!قاعدة [عمل]` - إدارة القواعد العسكرية\n`!تجارة [عمل]` - تجارة الأسلحة",
+            value="→ !مصنع - إدارة مصانع الأسلحة\n→ !قاعدة - بناء القواعد العسكرية\n→ !تجارة - تجارة الأسلحة",
             inline=False
         )
         
         embed.add_field(
             name="🌍 العمليات الكبرى",
-            value="`!غزو [دولة]` - غزو الدول\n`!تخصيب` - تخصيب اليورانيوم\n`!نووية` - صنع أسلحة نووية",
+            value="→ !غزو - غزو الدول\n→ !تخصيب - تخصيب اليورانيوم\n→ !نووية - صنع الأسلحة النووية\n→ !طيران - إدارة القوات الجوية\n→ !بحرية - إدارة القوات البحرية",
             inline=False
         )
         
         embed.add_field(
             name="💰 المكافآت",
-            value="• المهام تعطي مكافآت أكبر\n• معدات نادرة عند النجاح\n• بعض المهام تتطلب موارد\n• الفشل قد يؤدي لخسائر",
+            value="→ نظام المستويات (1-100)\n→ خصومات حسب المستوى\n→ مكافآت XP للمعارك\n→ ترقيات الرتب العسكرية",
             inline=False
         )
         
-        embed.set_footer(text=f"Dev by CodeX team | {self.current_page + 1}/{len(self.pages)} الصفحة")
+        embed.set_footer(text="صفحة 1/2 | Dev by CodeX team 💻")
         return embed
     
     def get_missions_embed(self):
         embed = discord.Embed(
             title="🗡️ المهام العسكرية",
-            description="مهام تفاعلية ومكافآت إضافية",
-            color=0xFF6B35
+            description="**Dev by CodeX team 💻**\n\n",
+            color=0x8B0000
         )
         
         embed.add_field(
-            name="⚔️ المبارزة التكتيكية",
-            value="`!مبارزة [سيف/رمح/درع]` - مبارزة تكتيكية\n`!استطلاع` - مهمة استطلاع خطيرة\n`!قنص` - تدريب القناصة\n`!تفكيك [لون]` - تفكيك القنابل\n`!اقتحام` - اقتحام قواعد العدو",
+            name="⚔️ العمليات الأساسية",
+            value="→ !جيش - إنشاء جيش جديد\n→ !غارة - تنفيذ غارات على الوحوش\n→ !حالة - عرض حالة الجيش والإحصائيات\n→ !متجر - شراء المعدات والأسلحة",
             inline=False
         )
         
-        embed.set_footer(text=f"Dev by CodeX team | {self.current_page + 1}/{len(self.pages)} الصفحة")
+        embed.add_field(
+            name="🎯 العمليات القتالية",
+            value="→ !هجوم - مهاجمة لاعب آخر\n→ !قصف - قصف بالصواريخ\n→ !صاروخ - اختيار نوع الصاروخ\n→ !صواريخ - عرض الصواريخ المتاحة",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="🏅 أوامر المساعدة",
+            value="→ !مساعدة - عرض هذه القائمة\n→ !أوامر - قائمة جميع الأوامر\n→ !شرح - شرح مفصل للبوت\n→ !بداية - دليل المبتدئين",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="📊 أوامر إضافية",
+            value="→ !أسلحة - عرض جميع الأسلحة المتاحة\n→ /setchannel - ربط قناة للبوت (Admin)\n→ /help - المساعدة التفاعلية",
+            inline=False
+        )
+        
+        embed.set_footer(text="صفحة 2/2 | Dev by CodeX team 💻")
         return embed
     
     def get_combat_embed(self):
