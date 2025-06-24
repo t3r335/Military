@@ -2,10 +2,10 @@ import discord
 import random
 import time
 from typing import Dict, List, Optional, Any, Tuple
-from mongodb_database import MongoDatabase
+from postgres_database import PostgresDatabase
 
 class Combat:
-    def __init__(self, db: MongoDatabase):
+    def __init__(self, db: PostgresDatabase):
         self.db = db
         
         # Combat configuration

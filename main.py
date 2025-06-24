@@ -19,18 +19,16 @@ intents.members = True
 
 bot = commands.Bot(command_prefix='!', intents=intents)
 
-# MongoDB connection string
-MONGODB_URL = "mongodb+srv://codex-us2:codex-us2@codex-us2.62zm1.mongodb.net/?retryWrites=true&w=majority&appName=codex-us2"
-
-# Initialize components
-db = MongoDatabase(MONGODB_URL)
+# Initialize PostgreSQL database
+from postgres_database import PostgresDatabase
+db = PostgresDatabase()
 game_logic = GameLogic(db)
 shop_manager = Shop(db)
 combat = Combat(db)
 embed_manager = EmbedManager()
 config = Config()
 
-# Authorized channels storage
+# Authorized channels storage (loaded from database)
 authorized_channels = set()
 
 @bot.event
@@ -38,6 +36,10 @@ async def on_ready():
     print(f'{bot.user} قد تم تشغيله بنجاح!')
     print("Dev by CodeX team 💻")
     await db.initialize()
+    
+    # Load authorized channels from database
+    global authorized_channels
+    authorized_channels = await db.get_authorized_channels()
     
     # Debug: Print available commands before sync
     print(f"Available slash commands: {[cmd.name for cmd in bot.tree.walk_commands()]}")
@@ -82,13 +84,31 @@ async def setchannel(interaction: discord.Interaction, channel: discord.TextChan
         
         target_channel = channel or interaction.channel
         
-        # Add channel to authorized channels
-        authorized_channels.add(target_channel.id)
+        # Check if channel is already authorized
+        if await db.is_channel_authorized(target_channel.id):
+            embed = embed_manager.error_embed(
+                "القناة مربوطة بالفعل! ✅",
+                f"تم ربط {target_channel.mention} كقناة البوت مسبقاً\n\nيمكن استخدام جميع الأوامر في هذه القناة\n\n**Dev by CodeX team 💻**"
+            )
+            await interaction.response.send_message(embed=embed, ephemeral=True)
+            return
         
-        embed = embed_manager.success_embed(
-            "تم تعيين القناة بنجاح! 🎖️",
-            f"تم تعيين {target_channel.mention} كقناة البوت\n\nالآن يمكن استخدام جميع الأوامر في هذه القناة\n\n**Dev by CodeX team 💻**"
+        # Add channel to authorized channels
+        success = await db.add_authorized_channel(
+            target_channel.id, 
+            interaction.guild.id, 
+            target_channel.name, 
+            interaction.user.id
         )
+        
+        if success:
+            authorized_channels.add(target_channel.id)
+            embed = embed_manager.success_embed(
+                "تم تعيين القناة بنجاح! ✅",
+                f"تم ربط {target_channel.mention} كقناة البوت\n\nالآن يمكن استخدام جميع الأوامر في هذه القناة\n\n**Dev by CodeX team 💻**"
+            )
+        else:
+            embed = embed_manager.error_embed("خطأ في ربط القناة", "حدث خطأ أثناء ربط القناة")
         await interaction.response.send_message(embed=embed)
         
     except Exception as e:
@@ -261,10 +281,7 @@ class HelpNavigationView(discord.ui.View):
         self.current_page = 0
         self.pages = [
             "main",
-            "missions", 
-            "industries",
-            "operations",
-            "rewards"
+            "missions"
         ]
     
     def get_current_embed(self):
@@ -274,12 +291,6 @@ class HelpNavigationView(discord.ui.View):
             return self.get_main_embed()
         elif page_name == "missions":
             return self.get_missions_embed()
-        elif page_name == "industries":
-            return self.get_industries_embed()
-        elif page_name == "operations":
-            return self.get_operations_embed()
-        elif page_name == "rewards":
-            return self.get_rewards_embed()
     
     def get_main_embed(self):
         embed = discord.Embed(

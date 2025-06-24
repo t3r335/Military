@@ -152,6 +152,10 @@ Changelog:
 - June 24, 2025: Redesigned help system to match user's UI mockup
 - June 24, 2025: Organized help into 5 focused sections with clean navigation
 - June 24, 2025: Updated help layout with proper Arabic formatting and arrows
+- June 24, 2025: Migrated to PostgreSQL database for enhanced persistence
+- June 24, 2025: Added comprehensive player change logging system
+- June 24, 2025: Enhanced channel authorization with duplicate checking
+- June 24, 2025: Limited help system to 2 pages maximum as requested
 ```
 
 ## User Preferences
