@@ -149,6 +149,9 @@ Changelog:
 - June 23, 2025: Added !قصف command for direct missile attacks
 - June 23, 2025: Implemented missile attack system with interactive selection menu
 - June 23, 2025: Added aliases for missile commands (!صاروخ, !صواريخ, missile)
+- June 24, 2025: Redesigned help system to match user's UI mockup
+- June 24, 2025: Organized help into 5 focused sections with clean navigation
+- June 24, 2025: Updated help layout with proper Arabic formatting and arrows
 ```
 
 ## User Preferences

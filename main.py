@@ -261,11 +261,10 @@ class HelpNavigationView(discord.ui.View):
         self.current_page = 0
         self.pages = [
             "main",
-            "commands", 
-            "combat",
-            "economy",
-            "advanced",
-            "missions"
+            "missions", 
+            "industries",
+            "operations",
+            "rewards"
         ]
     
     def get_current_embed(self):
@@ -273,73 +272,63 @@ class HelpNavigationView(discord.ui.View):
         
         if page_name == "main":
             return self.get_main_embed()
-        elif page_name == "commands":
-            return self.get_commands_embed()
-        elif page_name == "combat":
-            return self.get_combat_embed()
-        elif page_name == "economy":
-            return self.get_economy_embed()
-        elif page_name == "advanced":
-            return self.get_advanced_embed()
         elif page_name == "missions":
             return self.get_missions_embed()
+        elif page_name == "industries":
+            return self.get_industries_embed()
+        elif page_name == "operations":
+            return self.get_operations_embed()
+        elif page_name == "rewards":
+            return self.get_rewards_embed()
     
     def get_main_embed(self):
         embed = discord.Embed(
-            title="🎖️ مرحباً بك في البوت العسكري",
-            description="أقوى بوت حرب عسكرية على Discord!\n\n**تم تطويره بواسطة فريق CodeX**\n\nاستخدم الأزرار للتنقل بين الأقسام",
-            color=0x8B0000
+            title="🎯 المهام العسكرية",
+            description="مهام تفاعلية ومكافآت إضافية",
+            color=0xFF6B35
         )
+        
         embed.add_field(
-            name="📋 الأوامر الأساسية",
-            value="جميع الأوامر المتاحة في البوت",
+            name="🗡️ المهام العسكرية",
+            value="`!مبارزة [سيف/رمح/درع]` - مبارزة تكتيكية\n`!استطلاع` - مهمة استطلاع خطيرة\n`!قنص` - تدريب القناصة\n`!تفكيك [لون]` - تفكيك القنابل\n`!اقتحام` - اقتحام قواعد العدو",
             inline=False
         )
+        
         embed.add_field(
-            name="⚔️ أنظمة القتال",
-            value="الغارات والهجمات والصواريخ",
+            name="🏭 الصناعات",
+            value="`!مصنع [سلاح]` - تصنيع الأسلحة المتقدمة\n`!قاعدة [عمل]` - إدارة القواعد العسكرية\n`!تجارة [عمل]` - تجارة الأسلحة",
             inline=False
         )
+        
         embed.add_field(
-            name="🛒 الاقتصاد",
-            value="المتجر وإدارة الموارد",
+            name="🌍 العمليات الكبرى",
+            value="`!غزو [دولة]` - غزو الدول\n`!تخصيب` - تخصيب اليورانيوم\n`!نووية` - صنع أسلحة نووية",
             inline=False
         )
+        
         embed.add_field(
-            name="🏭 الأنظمة المتقدمة",
-            value="القوات الجوية والبحرية والنووية",
+            name="💰 المكافآت",
+            value="• المهام تعطي مكافآت أكبر\n• معدات نادرة عند النجاح\n• بعض المهام تتطلب موارد\n• الفشل قد يؤدي لخسائر",
             inline=False
         )
-        embed.add_field(
-            name="🎯 المهام العسكرية",
-            value="المهام التفاعلية والألعاب",
-            inline=False
-        )
-        embed.set_footer(text=f"الصفحة {self.current_page + 1}/{len(self.pages)} | Dev by CodeX team")
+        
+        embed.set_footer(text=f"Dev by CodeX team | {self.current_page + 1}/{len(self.pages)} الصفحة")
         return embed
     
-    def get_commands_embed(self):
+    def get_missions_embed(self):
         embed = discord.Embed(
-            title="📋 الأوامر الأساسية",
-            description="جميع الأوامر المتاحة في البوت",
-            color=0x0099ff
+            title="🗡️ المهام العسكرية",
+            description="مهام تفاعلية ومكافآت إضافية",
+            color=0xFF6B35
         )
+        
         embed.add_field(
-            name="⚔️ أوامر الحرب",
-            value="`!جيش [اسم]` - إنشاء جيش\n`!غارة [عدد]` - غارة على الوحوش\n`!هجوم [@لاعب]` - مهاجمة لاعب\n`!قصف [@لاعب]` - قصف صاروخي\n`!متجر` - فتح المتجر\n`!حالة` - عرض حالة الجيش",
+            name="⚔️ المبارزة التكتيكية",
+            value="`!مبارزة [سيف/رمح/درع]` - مبارزة تكتيكية\n`!استطلاع` - مهمة استطلاع خطيرة\n`!قنص` - تدريب القناصة\n`!تفكيك [لون]` - تفكيك القنابل\n`!اقتحام` - اقتحام قواعد العدو",
             inline=False
         )
-        embed.add_field(
-            name="🎯 المهام العسكرية",
-            value="`!مبارزة [سيف/رمح/درع]` - مبارزة عسكرية\n`!استطلاع` - مهمة استطلاع\n`!قنص` - تدريب القناصة\n`!تفكيك [لون]` - تفكيك القنابل\n`!اقتحام` - اقتحام قواعد العدو",
-            inline=False
-        )
-        embed.add_field(
-            name="🔧 الأوامر المفيدة",
-            value="`!أوامر` - قائمة الأوامر\n`!شرح` - شرح البوت\n`!أسلحة` - دليل الأسلحة\n`!بداية` - دليل المبتدئين",
-            inline=False
-        )
-        embed.set_footer(text=f"الصفحة {self.current_page + 1}/{len(self.pages)} | Dev by CodeX team")
+        
+        embed.set_footer(text=f"Dev by CodeX team | {self.current_page + 1}/{len(self.pages)} الصفحة")
         return embed
     
     def get_combat_embed(self):
@@ -419,34 +408,7 @@ class HelpNavigationView(discord.ui.View):
         embed.set_footer(text=f"الصفحة {self.current_page + 1}/{len(self.pages)} | Dev by CodeX team")
         return embed
     
-    def get_missions_embed(self):
-        embed = discord.Embed(
-            title="🎯 المهام العسكرية",
-            description="مهام تفاعلية ومكافآت إضافية",
-            color=0xffd700
-        )
-        embed.add_field(
-            name="🗡️ المهام العسكرية",
-            value="`!مبارزة [سيف/رمح/درع]` - مبارزة تكتيكية\n`!استطلاع` - مهمة استطلاع خطيرة\n`!قنص` - تدريب القناصة\n`!تفكيك [لون]` - تفكيك القنابل\n`!اقتحام` - اقتحام قواعد العدو",
-            inline=False
-        )
-        embed.add_field(
-            name="🏭 الصناعات",
-            value="`!مصنع [سلاح]` - تصنيع الأسلحة المتقدمة\n`!قاعدة [عمل]` - إدارة القواعد العسكرية\n`!تجارة [عمل]` - تجارة الأسلحة",
-            inline=False
-        )
-        embed.add_field(
-            name="🌍 العمليات الكبرى",
-            value="`!غزو [دولة]` - غزو الدول\n`!تخصيب` - تخصيب اليورانيوم\n`!نووية` - صنع أسلحة نووية",
-            inline=False
-        )
-        embed.add_field(
-            name="💰 المكافآت",
-            value="• المهام تعطي مكافآت أكبر\n• معدات نادرة عند النجاح\n• بعض المهام تتطلب موارد\n• الفشل قد يؤدي لخسائر",
-            inline=False
-        )
-        embed.set_footer(text=f"الصفحة {self.current_page + 1}/{len(self.pages)} | Dev by CodeX team")
-        return embed
+
     
     @discord.ui.button(label="◀️ السابق", style=discord.ButtonStyle.secondary)
     async def previous_button(self, interaction: discord.Interaction, button: discord.ui.Button):
