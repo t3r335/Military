@@ -281,7 +281,11 @@ class HelpNavigationView(discord.ui.View):
         self.current_page = 0
         self.pages = [
             "main",
-            "missions"
+            "missions", 
+            "industries",
+            "operations",
+            "rewards",
+            "commands"
         ]
     
     def get_current_embed(self):
@@ -291,6 +295,14 @@ class HelpNavigationView(discord.ui.View):
             return self.get_main_embed()
         elif page_name == "missions":
             return self.get_missions_embed()
+        elif page_name == "industries":
+            return self.get_industries_embed()
+        elif page_name == "operations":
+            return self.get_operations_embed()
+        elif page_name == "rewards":
+            return self.get_rewards_embed()
+        elif page_name == "commands":
+            return self.get_commands_embed()
     
     def get_main_embed(self):
         embed = discord.Embed(
@@ -323,7 +335,7 @@ class HelpNavigationView(discord.ui.View):
             inline=False
         )
         
-        embed.set_footer(text="صفحة 1/2 | Dev by CodeX team 💻")
+        embed.set_footer(text="صفحة 1/6 | Dev by CodeX team 💻")
         return embed
     
     def get_missions_embed(self):
@@ -357,7 +369,83 @@ class HelpNavigationView(discord.ui.View):
             inline=False
         )
         
-        embed.set_footer(text="صفحة 2/2 | Dev by CodeX team 💻")
+        embed.set_footer(text="صفحة 2/6 | Dev by CodeX team 💻")
+        return embed
+    
+    def get_industries_embed(self):
+        embed = discord.Embed(
+            title="🏭 الصناعات",
+            description="**Dev by CodeX team 💻**\n\n",
+            color=0xFF4500
+        )
+        
+        embed.add_field(
+            name="🔧 تصنيع الأسلحة المتقدمة",
+            value="→ !مصنع [سلاح] - تصنيع الأسلحة المتقدمة\n→ !قاعدة [عمل] - إدارة القواعد العسكرية\n→ !تجارة [عمل] - تجارة الأسلحة",
+            inline=False
+        )
+        
+        embed.set_footer(text="صفحة 3/6 | Dev by CodeX team 💻")
+        return embed
+    
+    def get_operations_embed(self):
+        embed = discord.Embed(
+            title="🌍 العمليات الكبرى",
+            description="**Dev by CodeX team 💻**\n\n",
+            color=0x32CD32
+        )
+        
+        embed.add_field(
+            name="🌍 غزو الدول",
+            value="→ !غزو [دولة] - غزو الدول\n→ !تخصيب - تخصيب اليورانيوم\n→ !نووية - صنع أسلحة نووية",
+            inline=False
+        )
+        
+        embed.set_footer(text="صفحة 4/6 | Dev by CodeX team 💻")
+        return embed
+    
+    def get_rewards_embed(self):
+        embed = discord.Embed(
+            title="💰 المكافآت",
+            description="**Dev by CodeX team 💻**\n\n",
+            color=0xFFD700
+        )
+        
+        embed.add_field(
+            name="💰 المهام تعطي مكافآت أكبر",
+            value="→ معدات نادرة عند النجاح\n→ بعض المهام تتطلب موارد\n→ الفشل قد يؤدي لخسائر",
+            inline=False
+        )
+        
+        embed.set_footer(text="صفحة 5/6 | Dev by CodeX team 💻")
+        return embed
+    
+    def get_commands_embed(self):
+        embed = discord.Embed(
+            title="📋 جميع الأوامر",
+            description="**Dev by CodeX team 💻**\n\n",
+            color=0x9932CC
+        )
+        
+        embed.add_field(
+            name="⚔️ أوامر القتال",
+            value="→ !هجوم [@لاعب] - مهاجمة لاعب\n→ !قصف [@لاعب] - قصف بالصواريخ\n→ !غارة [عدد] - غارة على الوحوش",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="🛒 أوامر الشراء",
+            value="→ !متجر - فتح المتجر\n→ !حالة - عرض الإحصائيات\n→ !أسلحة - عرض الأسلحة",
+            inline=False
+        )
+        
+        embed.add_field(
+            name="🎯 المهام والألعاب",
+            value="→ !مبارزة - لعبة المبارزة\n→ !استطلاع - مهمة الاستطلاع\n→ !قنص - تدريب القنص",
+            inline=False
+        )
+        
+        embed.set_footer(text="صفحة 6/6 | Dev by CodeX team 💻")
         return embed
     
     def get_combat_embed(self):

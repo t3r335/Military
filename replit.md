@@ -158,6 +158,8 @@ Changelog:
 - June 24, 2025: Limited help system to 2 pages maximum as requested
 - June 24, 2025: Updated help system layout to match user's screenshot design
 - June 24, 2025: Reorganized help sections with arrow formatting and proper categorization
+- June 24, 2025: Expanded help system to 6 pages as requested by user
+- June 24, 2025: Added dedicated pages for industries, operations, rewards, and commands
 ```
 
 ## User Preferences
